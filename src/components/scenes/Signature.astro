@@ -1,0 +1,13 @@
+---
+const { lang } = Astro.props;
+---
+<svg class="scn deed" data-live={Astro.props.live} viewBox="0 0 800 600" aria-hidden="true" focusable="false">
+  <g class="sheet back"><rect x="190" y="38" width="430" height="540" /></g>
+  <g class="sheet"><rect x="180" y="30" width="430" height="540" />
+    <text class="deed-title" x="222" y="104">{lang === 'en' ? 'Payslip' : 'Recibo'}</text>
+    <path class="rules" d="M222 146h346M222 176h300M222 206h346M222 236h210M222 290h346M222 320h270M222 350h320" />
+    <path class="line" d="M222 484h230" />
+    <path class="sign" pathLength="100" d="M226 470c20-62 44-96 52-82 10 18-34 74-20 84 14 8 36-54 46-46 8 8-14 38-2 42 14 4 28-46 40-40 10 6-10 32 2 38 16 6 30-92 48-96 14-2-22 92-8 96 18 4 30-30 56-28" />
+  </g>
+  <g class="seal"><path d="M512 402c22-10 38 6 58 2 22-4 34 14 46 30 12 14 6 30 10 48 4 20-14 30-24 46-10 14-28 12-44 20-18 8-34-6-50-10-20-4-28-20-34-38-6-16 4-30 4-46 2-20 14-44 34-52z" /><circle cx="556" cy="478" r="46" /><path class="tick" d="m534 478 16 17 30-36" /></g>
+</svg>

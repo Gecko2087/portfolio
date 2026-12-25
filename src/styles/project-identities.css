@@ -1,0 +1,9 @@
+.case-page.project-intranet { --accent:#305ad2; --surface:#fff; --inset:#edf2fc; --line:#cbd8ef; --ink:#17274d; --muted:#475978; color:var(--ink); background:#f6f8fe; border-radius:22px; padding-inline:clamp(14px,4vw,52px); margin-block:1.4rem; }
+.project-intranet { --module-nav-bg:#16294f; --module-nav-ink:#eaf1ff; --module-nav-active:#263f79; --module-nav-border:#89abff; }
+.project-intranet .intranet-header { border-bottom:1px solid var(--line); padding-bottom:1rem; }
+.project-intranet .intranet-module li { border-inline-start:3px solid #7a9aee; }
+.case-page.project-quality { --accent:#207166; --surface:#fff; --inset:#ebf4ef; --ink:#172a25; --muted:#445e56; --line:#c2d6cd; --button:#176458; --button-text:#fff; color:var(--ink); background:#f4f8f5; border-radius:4px; padding-inline:clamp(14px,4vw,52px); margin-block:1.4rem; }
+.project-quality .qa-workbench .surface { border-radius:5px; box-shadow:none; border-block-start:4px solid #247568; }
+.project-quality .qa-queue .qa-select { border-radius:3px; border-inline-start:3px solid #9bc6b6; }
+.project-quality .quality-conversation li { border-radius:3px; }
+.project-quality .qa-real-flow { box-shadow:none; }

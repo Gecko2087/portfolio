@@ -1,0 +1,76 @@
+---
+import TechnicalCase from './TechnicalCase.astro';
+import Balance from './scenes/Balance.astro';
+import { billing } from '../data/billing-demo.js';
+const { lang } = Astro.props;
+const en = lang === 'en';
+const title = en ? 'Hours and billing reconciliation' : 'Conciliación y facturación por horas';
+const description = en
+  ? 'This invoice is 12.36 too high. Find out where the difference comes from before you approve it.'
+  : 'Esta factura cobra 12,36 de más. Descubre de dónde sale la diferencia antes de aprobarla.';
+const n = value => (value / 100).toLocaleString(en ? 'en-US' : 'es-AR', { minimumFractionDigits: 2 });
+const { worked, billed, printed, terms } = billing;
+---
+<TechnicalCase {lang} world="balance" {title} {description}
+  category={en ? 'Fictional hours, rates and amounts' : 'Horas, tarifas e importes ficticios'}
+  esPath="/proyectos/conciliacion-horas" enPath="/en/projects/hours-reconciliation">
+  <Balance slot="scene" {lang} live="tilt" />
+  <form id="billing-form" class="invoice" novalidate aria-labelledby="billing-title">
+    <header>
+      <h2 id="billing-title">{en ? 'Invoice for week 46' : 'Factura de la semana 46'}</h2>
+      <p>{en ? `The first ${terms.limit / 100} hours cost ${n(terms.base)} each. Every hour after that costs ${n(terms.extra)}.` : `Las primeras ${terms.limit / 100} horas cuestan ${n(terms.base)} cada una. A partir de ahí, cada hora cuesta ${n(terms.extra)}.`}</p>
+    </header>
+    <table>
+      <thead><tr><th scope="col">{en ? 'Day' : 'Día'}</th><th scope="col">{en ? 'Worked' : 'Trabajadas'}</th><th scope="col">{en ? 'Billed' : 'Facturadas'}</th><th scope="col">{en ? 'Difference' : 'Diferencia'}</th></tr></thead>
+      <tbody>{billing.days[lang].map((day, index) => <tr data-day={index}>
+        <th scope="row"><span>{day}</span></th><td>{n(worked[index])}</td>
+        <td><input name={'billed' + index} type="number" min="0" max="24" step="0.25" required value={(billed[index] / 100).toFixed(2)} aria-label={(en ? 'Hours billed on ' : 'Horas facturadas el ') + (en ? day : day.toLowerCase())} /></td>
+        <td data-gap></td>
+      </tr>)}</tbody>
+      <tbody class="sums">
+        <tr><th scope="row">{en ? `First ${terms.limit / 100} hours` : `Primeras ${terms.limit / 100} horas`}</th><td data-expected="0"></td><td data-invoice="0"></td><td data-line="0"></td></tr>
+        <tr><th scope="row">{en ? 'Hours after that' : 'Horas siguientes'}</th><td data-expected="1"></td><td data-invoice="1"></td><td data-line="1"></td></tr>
+        <tr class="total"><th scope="row">{en ? 'Printed total' : 'Total impreso'}</th><td data-expected="total"></td>
+          <td><input name="printed" type="number" min="0" max="100000" step="0.01" required value={(printed / 100).toFixed(2)} aria-label={en ? 'Printed invoice total' : 'Total impreso en la factura'} /></td><td id="billing-gap"></td></tr>
+      </tbody>
+    </table>
+    <div class="finding" id="billing-result" role="status"></div>
+    <div class="invoice-actions">
+      <button class="action primary" type="button" id="fix-hours">{en ? 'Use the hours worked' : 'Usar las horas trabajadas'}</button>
+      <button class="action primary" type="button" id="fix-total">{en ? 'Recalculate the total' : 'Recalcular el total'}</button>
+      <button class="action primary" type="submit" id="approve">{en ? 'Approve the invoice' : 'Aprobar la factura'}</button>
+      <button class="action secondary" type="reset">{en ? 'Start again' : 'Empezar de nuevo'}</button>
+    </div>
+  </form>
+  <section class="case-notes">
+    <h2>{en ? 'What I checked in the real tool' : 'Qué comprobé en la herramienta real'}</h2>
+    <p>{en ? 'I compared an internal tool with two finalized November billing statements. The totals and the listed rates matched in both. Two statements are not enough to claim it always will.' : 'Contrasté una herramienta interna con dos liquidaciones cerradas de noviembre. Coincidieron los totales y las tarifas visibles en ambas. Dos liquidaciones no alcanzan para afirmar que siempre va a coincidir.'}</p>
+    <p>{en ? 'The two tiers in this demo are an example, not the terms of a real contract. Each tier is rounded once, after adding its hours.' : 'Los dos tramos de esta demo son un ejemplo, no las condiciones de un contrato real. Cada tramo se redondea una sola vez, después de sumar sus horas.'}</p>
+  </section>
+  <script>import '../scripts/hours-reconciliation.js';</script>
+</TechnicalCase>
+<style>
+  .invoice { background:var(--surface); color:var(--ink); border-radius:.9rem; padding:clamp(1rem,4vw,3rem); }
+  .invoice h2,.case-notes h2 { font:640 clamp(1.8rem,3.4vw,2.7rem)/1.05 var(--font-display); letter-spacing:-.03em; }
+  header p { margin-top:.4rem; color:var(--muted); }
+  table { width:100%; margin-top:1.6rem; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th { text-align:left; font-weight:600; }
+  thead th { color:var(--muted); font-size:.92rem; padding-bottom:.5rem; }
+  td,thead th:nth-child(n+2) { text-align:right; }
+  tbody :is(th,td) { padding:.42rem .5rem .42rem 0; }
+  input { width:6.6rem; max-width:100%; min-height:2.6rem; text-align:right; font:inherit; color:inherit; background:var(--inset); border:1px solid var(--line); border-radius:.25rem; padding:.3rem .5rem; }
+  input:user-invalid { border-color:var(--hot-text); outline:1px solid var(--hot-text); }
+  .sums { border-top:2px solid var(--line); }
+  .total :is(th,td) { font-weight:750; }
+  tr[data-off] > :is(th,td) { background:var(--hot); color:var(--hot-ink); } tr[data-off] input { color:var(--ink); }
+  tr[data-off] > th { box-shadow:-.5rem 0 var(--hot); border-radius:.2rem 0 0 .4rem; }
+  tr[data-off] > td:last-child { border-radius:0 .5rem .15rem 0; }
+  .finding { margin-top:1.4rem; min-height:5.6rem; font-size:1.08rem; line-height:1.55; max-width:60ch; }
+  .finding :global(p + p) { margin-top:.4rem; }
+  .invoice-actions { display:flex; flex-wrap:wrap; gap:.7rem; }
+  .invoice .secondary { background:none; color:var(--ink); border-color:var(--line); }
+  .case-notes { margin-top:3rem; max-width:66ch; }
+  .case-notes p { margin-top:.7rem; color:var(--muted); }
+  @media (max-width:520px) { .invoice { padding-inline:.8rem; } table { font-size:.84rem; } input { width:4.5rem; padding-inline:.25rem; } thead th { font-size:.74rem; } tbody :is(th,td) { padding-right:.25rem; } }
+  @media (prefers-reduced-motion:no-preference) { tbody :is(th,td) { transition:background-color .25s; } }
+</style>

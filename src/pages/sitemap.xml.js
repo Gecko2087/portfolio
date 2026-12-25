@@ -6,8 +6,12 @@ export function GET({ site }) {
     '/', '/en',
     ...caseKeys.flatMap(key => [casePath('es', key), casePath('en', key)]),
     '/proyectos/revision-calidad', '/en/projects/quality-review',
+    '/proyectos/auditoria-llamadas', '/en/projects/call-audit',
+    '/proyectos/conciliacion-horas', '/en/projects/hours-reconciliation',
+    '/proyectos/postrevix', '/en/projects/postrevix',
     '/proyectos/control-informes', '/en/projects/reporting',
     '/proyectos/intranet-operaciones', '/en/projects/operations-intranet',
+    '/proyectos/documentos-laborales', '/en/projects/employment-documents',
     '/proyectos/recuperacion-servicio', '/en/projects/service-recovery',
     ...Object.values(channelsPaths),
   ];

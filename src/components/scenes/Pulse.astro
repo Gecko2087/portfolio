@@ -1,0 +1,8 @@
+---
+// Recovery drill: records go dark, then come back and get counted.
+const dots = Array.from({ length: 30 * 11 }, (_, i) => ({ x: 48 + (i % 30) * 24.3, y: 270 + Math.floor(i / 30) * 27, d: (i % 30) * 2 + Math.floor(i / 30) }));
+---
+<svg class="scn pulse" data-live={Astro.props.live} viewBox="0 0 800 600" aria-hidden="true" focusable="false">
+  <path class="flat" d="M36 150h728" /><path class="beat" pathLength="100" d="M36 150h170l18-34 26 92 30-168 32 140 18-30h130l18-34 26 92 30-168 32 140 18-30h180" />
+  {dots.map(p => <circle class="record" data-d={p.d} cx={p.x} cy={p.y} r="7.5" />)}
+</svg>

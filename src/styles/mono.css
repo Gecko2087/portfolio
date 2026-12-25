@@ -1,0 +1,72 @@
+/* One palette for everything: petrol, bone and a single amber. Amber only marks a fault or a decision.
+   Pages opt in with .mono; projects differ by scene, layout and motion, never by hue. */
+.mono { --font-display:"Archivo",system-ui,sans-serif; }
+.mono[class*="world-"],.mono [class*="world-"] {
+  --bg:inherit; --surface:inherit; --inset:inherit; --ink:inherit; --muted:inherit; --line:inherit; --accent:inherit; --button:inherit; --button-text:inherit; --focus:inherit; --halo:inherit; --glass:inherit;
+  color-scheme:inherit;
+}
+.mono [class*="world-"] { --font-display:inherit; }
+.mono .display.display { font-weight:640; font-stretch:104%; letter-spacing:-.035em; }
+.mono ::selection { background:var(--hot); color:var(--hot-ink); }
+.mono .brand { font-weight:640; }
+
+/* Tone, not hue, separates the stacked panels. */
+.mono .panel:nth-child(even) { background:var(--surface); }
+.mono .panel.world-phone { background:var(--inset); }
+.mono .panel:is(.world-balance) { background:var(--stage); }
+.mono .panel .action.action { border-radius:.7rem; }
+
+.mono .scn {
+  .warp line { stroke:var(--p2); stroke-width:2; opacity:.8; }
+  .beams rect { fill:var(--p3); }
+  .weft .base { filter:none; opacity:.38; }
+  .weft.w0 rect { fill:var(--thread); } .weft.w1 rect { fill:var(--p2); } .weft.w2 rect { fill:var(--p1); }
+  .loose path { stroke:var(--hot); stroke-width:3; }
+  .narrow { transform-box:view-box; transform-origin:0 0; transform:translate(37px,0) scale(.54,1); }
+  .shuttle path { fill:var(--p1); } .shuttle rect { fill:var(--p4); }
+  .tags .t0 rect { fill:var(--thread); } .tags .t1 rect { fill:var(--p2); } .tags .t2 rect { fill:var(--p1); } .tags text { fill:#081319; font-weight:650; } .tags .t0 text { fill:var(--thread-ink); } .tags .t1 text { fill:#fff; }
+
+  .chat path:first-child { fill:var(--p2); opacity:.45; } .chat .ink { stroke:var(--p4); opacity:.5; }
+  .pick path { fill:var(--hot); stroke:var(--bg); } .pick text { fill:var(--hot-ink); font-weight:700; }
+
+  .body { fill:var(--p3); } .glass { fill:var(--p0); backdrop-filter:none; } .bar rect { fill:var(--p3); } .bar.bad rect { fill:var(--hot); } .head { fill:var(--p4); }
+  .keys rect { fill:var(--p2); } .keys rect:first-child { fill:var(--p1); }
+
+  .sun { fill:var(--p1); } .cloud path { fill:var(--p2); opacity:.5; } .roof { fill:var(--p3); } .shell { fill:var(--p1); } .ground { fill:var(--p3); }
+  .wall,[data-room] .wall { fill:var(--p0); } .day { fill:var(--p1); } .cross { stroke:var(--p0); } .legs,.desk { stroke:var(--p2); fill:var(--p2); }
+  .person { filter:grayscale(1); }
+  .lamp path { fill:var(--p3); stroke:var(--p3); } .eyes circle { fill:#081319; } .smile { stroke:#081319; }
+  .tube { stroke:var(--p3); } .letter rect { fill:var(--hot); stroke:#081319; } .letter path { stroke:#081319; } .letter circle { fill:#081319; }
+
+  .base,.beam > rect { fill:var(--p2); } .pivot { fill:var(--p1); } .hub { fill:var(--p4); } .rope { stroke:var(--p2); stroke-width:4; } .dish { fill:var(--p3); } .hour { fill:var(--p1); }
+  .extra rect { fill:var(--hot); } .extra text { fill:var(--hot-ink); } .pan > text { fill:#eef3ef; font-weight:600; }
+
+  .sheet rect { fill:var(--p0); } .sheet.back rect { fill:var(--p2); } .deed-title { fill:#12252f; font-weight:640; } .rules { stroke:#a5b9bd; } .line { stroke:#12252f; } .sign { stroke:#304c58; }
+  .seal > path:first-child { fill:var(--hot); } .seal circle { fill:#d99630; } .tick { stroke:#1d1503; }
+  .flat { stroke:var(--p2); } .beat { stroke:var(--hot); stroke-width:7; } .record { fill:var(--p1); }
+  .ghost { stroke:var(--p2); } .env { fill:var(--p0); } .flap,.mail-edge { stroke:var(--p3); } .stamp { fill:var(--p2); }
+  .pipe path { stroke:var(--p3); } .tank rect { fill:var(--p2); } .drop.d0 { fill:var(--p0); } .drop.d1 { fill:var(--p1); } .drop.d2 { fill:var(--p2); } .gate rect { fill:var(--hot); stroke:var(--p4); } .gate path { stroke:var(--p4); }
+}
+.mono .phone { --font-display:"Doto",monospace; }
+.mono .phone text { fill:#12252f; }
+.mono .loom[data-snag="1"] .w0.knot rect,.mono .loom[data-snag="2"] .w1.knot rect,.mono .loom[data-snag="3"] .w2.knot rect,.mono .loom[data-snag="1"] .t0 rect,.mono .loom[data-snag="2"] .t1 rect,.mono .loom[data-snag="3"] .t2 rect { fill:var(--hot); }
+.mono .loom:is([data-snag="1"],[data-missing="1"]) .t0 text,.mono .loom[data-snag="2"] .t1 text { fill:#081319; }
+/* A missing file: the bare warp shows, its tag turns amber and the loose ends hang. */
+.mono .loom[data-missing] .loose path { opacity:1; }
+.mono .loom[data-missing="1"] .t0,.mono .loom[data-missing="2"] .t1,.mono .loom[data-missing="3"] .t2 { opacity:1; }
+.mono .loom[data-missing="1"] .t0 rect,.mono .loom[data-missing="2"] .t1 rect,.mono .loom[data-missing="3"] .t2 rect { fill:var(--hot); }
+.mono .loom[data-missing="2"] .t1 text { fill:#081319; }
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-motion=off]) .mono .scn.play {
+    .weft { animation-delay:calc(var(--d)*.055s); } .weft.late { animation-delay:calc(2.9s + var(--d)*.025s); }
+    .record { animation-name:restore-mono; }
+  }
+  @keyframes restore-mono { 0%,12% { fill:var(--p1); } 20%,58% { fill:var(--p3); transform:scale(.4); } 66% { fill:var(--p0); transform:scale(1.35); } }
+}
+
+/* Logos and captures take the page's ink. The captures keep their detail, not their colour. */
+.mono .brand-mark { filter:grayscale(1) contrast(.9) brightness(1.25); }
+:root[data-theme=light] .mono .brand-mark { filter:grayscale(1) brightness(.75); }
+@media (prefers-color-scheme:light) { :root:not([data-theme]) .mono .brand-mark { filter:grayscale(1) brightness(.75); } }
+.mono .demo-shot { background:#65777c; }
+.mono .case-capture { background:#65777c; overflow:hidden; }

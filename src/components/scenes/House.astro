@@ -1,0 +1,27 @@
+---
+// Intranet: a building cut open. One letter travels, and each room sees only its part.
+const people = [
+  { id: 'supervisor', name: 'Sol', x: 60, hair: '#5b2a12', skin: '#e7a37a', top: '#ff6b57' },
+  { id: 'agent', name: 'Alex', x: 293, hair: '#1f1b3a', skin: '#b8754d', top: '#2fb589' },
+  { id: 'manager', name: 'Noa', x: 526, hair: '#d9d2c5', skin: '#f2c09c', top: '#8b5cf0' },
+];
+---
+<svg class="scn house" data-live={Astro.props.live} viewBox="0 0 800 600" aria-hidden="true" focusable="false">
+  <circle class="sun" cx="672" cy="92" r="58" />
+  <g class="cloud"><path d="M90 116a34 34 0 0 1 62-20 28 28 0 0 1 46 20 22 22 0 0 1-4 44H92a24 24 0 0 1-2-44z" /></g>
+  <path class="roof" d="M22 232 400 70l378 162z" /><rect class="shell" x="40" y="226" width="720" height="334" rx="6" />
+  {people.map(p => <g class="room" data-room={p.id} transform={`translate(${p.x} 248)`}>
+    <rect class="wall" width="214" height="290" rx="4" /><rect class="day" x="24" y="26" width="66" height="74" rx="4" /><path class="cross" d="M57 26v74M24 63h66" />
+    <g class="lamp"><path d="M156 0v34" /><path d="M126 62a30 28 0 0 1 60 0z" /></g><path class="light" d="M126 62h60l44 168H82z" />
+    <g class="person"><path d={`M66 214c0-52 26-62 44-62s44 10 44 62z`} fill={p.top} /><rect x="101" y="130" width="18" height="30" rx="8" fill={p.skin} /><circle cx="110" cy="112" r="27" fill={p.skin} />
+      {p.id === 'supervisor' && <path d="M80 122c-6-46 20-46 30-46s38 0 30 50c-8-10-6-24-16-30-14 8-32 4-34 8-4 4-4 12-10 18z" fill={p.hair} />}
+      {p.id === 'agent' && <g fill={p.hair}><circle cx="92" cy="92" r="14" /><circle cx="110" cy="84" r="16" /><circle cx="129" cy="92" r="14" /></g>}
+      {p.id === 'manager' && <path d="M84 104c0-24 14-30 28-30s26 8 24 30c-12-2-20-8-24-14-4 8-16 14-28 14z" fill={p.hair} />}
+      <g class="eyes"><circle cx="101" cy="114" r="3" /><circle cx="119" cy="114" r="3" /></g><path class="smile" d="M103 124q7 6 14 0" /></g>
+    <rect class="desk" x="14" y="214" width="186" height="14" rx="4" /><path class="legs" d="M30 228v62M184 228v62" />
+    <text x="107" y="270">{p.name}</text>
+  </g>)}
+  <path class="tube" d="M170 452V400H630V452" />
+  <g class="letter"><rect x="-32" y="-21" width="64" height="42" rx="5" /><path d="M-31-18 0 6l31-24" /><circle cx="0" cy="6" r="8" /></g>
+  <rect class="ground" x="0" y="556" width="800" height="44" />
+</svg>

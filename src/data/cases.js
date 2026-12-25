@@ -2,14 +2,9 @@ import content from './content.json';
 
 const cases = {
   helpdesk: {
-    es: ['De una propuesta de triaje a una decisión verificable', 'Construí una mesa de ayuda que conserva la propuesta de análisis junto a la prioridad decidida por una persona. Cada corrección deja un motivo visible en el historial.', 'El servidor emite una referencia temporal para cada análisis y la vincula con el ticket y el espacio del visitante. D1 conserva la propuesta y guarda cada corrección con sus valores anteriores y nuevos.', ['En la demo, abre «Nuevo ticket», elige «CRM» y pulsa «Analizar con reglas».', 'Cambia el impacto o la urgencia y elige «Guardar ticket». Abre «No puedo ingresar al CRM» en Tickets para comparar la propuesta original con la prioridad actual.', 'En «Revisar triaje», guarda un nuevo ajuste con un motivo ficticio. Recarga y abre el ticket para comprobar el historial.'], 'La demo pública usa reglas locales e identifica el origen de la propuesta. El recorrido usa datos ficticios.'],
-    en: ['From a triage suggestion to a verifiable decision', 'I built a help desk that keeps the original analysis alongside the priority chosen by a person. Each revision leaves a reason in the activity log.', 'The server issues a temporary analysis reference tied to the ticket input and visitor workspace. D1 keeps the original suggestion and records the before and after values for each revision.', ['In the demo, open «Nuevo ticket» (New ticket), choose «CRM» and select «Analizar con reglas» (Analyze with rules).', 'Change the impact or urgency and select «Guardar ticket» (Save ticket). Open «No puedo ingresar al CRM» under Tickets to compare the original suggestion with the current priority.', 'Under «Revisar triaje» (Review triage), save a new adjustment with a fictional reason. Reload and reopen the ticket to check the activity log.'], 'The public demo uses local rules and identifies the source of each suggestion. The walkthrough uses fictional data.'],
+    es: ['De una propuesta de triaje a una decisión verificable', 'Construí una mesa de ayuda que conserva la propuesta de análisis junto a la prioridad decidida por una persona. Cada corrección deja un motivo visible en el historial.', 'El servidor emite una referencia temporal para cada análisis y la vincula con el ticket y el espacio del visitante. D1 conserva la propuesta y guarda cada corrección con sus valores anteriores y nuevos.', ['Abre un ticket del riel y elige «Pedir sugerencia». Las palabras que pesaron quedan subrayadas en el papel.', 'Acepta la sugerencia o elige «Corregirla», cambia el impacto o la urgencia y escribe un motivo ficticio.', 'Despliega el historial: guarda la prioridad anterior, la nueva y el motivo.'], 'La demo pública usa reglas locales e identifica el origen de la propuesta. El recorrido usa datos ficticios.'],
+    en: ['From a triage suggestion to a verifiable decision', 'I built a help desk that keeps the original analysis alongside the priority chosen by a person. Each revision leaves a reason in the activity log.', 'The server issues a temporary analysis reference tied to the ticket input and visitor workspace. D1 keeps the original suggestion and records the before and after values for each revision.', ['Open a ticket on the rail and select “Ask for a suggestion”. The words that mattered are underlined on the paper.', 'Accept the suggestion, or select “Correct it”, change the impact or urgency and write a fictional reason.', 'Expand the history: it keeps the previous priority, the new one and the reason.'], 'The public demo uses local rules and identifies the source of each suggestion. The walkthrough uses fictional data.'],
     code: 'https://github.com/Gecko2087/helpdesk-ia/tree/migrar-demo-cloudflare',
-    image: {
-      src: 'project-helpdesk-proposal.webp', width: 996, height: 472,
-      es: 'Detalle de HelpDesk IA con la propuesta original de reglas locales y la prioridad corregida de Alta a Crítica',
-      en: 'HelpDesk IA ticket detail showing the original suggestion from local rules and the revised priority from High to Critical',
-    },
   },
   gamerhub: {
     es: ['Un catálogo, favoritos por perfil', 'Construí una aplicación para explorar el catálogo de FreeToGame y guardar una lista de juegos por perfil.', 'La demo separa la sesión temporal del visitante y los favoritos de cada perfil. El catálogo se consulta mediante la API del servidor.', ['Entra como visitante.', 'Busca un juego y añádelo a favoritos.', 'Cambia de perfil y vuelve al anterior para comprobar la lista.'], 'El catálogo usa datos de FreeToGame. Los perfiles de la demo son temporales.'],
@@ -31,9 +26,8 @@ export const casePath = (lang, key) => (lang === 'en' ? '/en/projects/' : '/proy
 
 export function getCase(lang, key) {
   const project = content[lang].projects.find(item => item.key === key);
-  const { code, image, backend } = cases[key];
+  const { code, backend } = cases[key];
   const [headline, intro, decision, steps, mode] = cases[key][lang];
   return { ...project, headline, intro, decision, steps, mode, backend, code: code ?? project.code,
-    image: image ? { src: image.src, width: image.width, height: image.height, alt: image[lang] } : project.image,
   };
 }

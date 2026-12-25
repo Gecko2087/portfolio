@@ -1,0 +1,10 @@
+---
+// Channels: three lines reach one workflow. It never went live, so the gate stays shut.
+---
+<svg class="scn pipes" data-live={Astro.props.live} viewBox="0 0 800 600" aria-hidden="true" focusable="false">
+  <g class="pipe"><path d="M130 40v130c0 80 270 40 270 130" /><path d="M400 40v260" /><path d="M670 40v130c0 80-270 40-270 130" /></g>
+  <g class="tank"><rect x="260" y="290" width="280" height="190" rx="34" /><text x="400" y="456">n8n</text></g>
+  {[0, 1, 2, 3, 4, 5].map(i => <circle class={'drop d' + i % 3} data-d={i * 14} cx={[325, 400, 475, 340, 415, 470][i]} cy={[402, 404, 402, 346, 348, 346][i]} r="25" />)}
+  <g class="pipe out"><path d="M400 480v110" /></g>
+  <g class="gate"><rect x="318" y="498" width="164" height="34" rx="6" /><path d="M340 498l22 34M382 498l22 34M424 498l22 34" /></g>
+</svg>

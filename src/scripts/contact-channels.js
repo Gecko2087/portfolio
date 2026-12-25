@@ -5,6 +5,16 @@ document.querySelectorAll('[data-channel-demo]').forEach((root) => {
   let step = 0;
   const find = (selector) => root.querySelector(selector);
   const write = (selector, text) => { find(selector).textContent = text; };
+  const play = find('[data-play]');
+  const inspector = find('.demo-inspector');
+  let timer;
+
+  const stop = () => {
+    window.clearInterval(timer);
+    timer = undefined;
+    play.textContent = play.dataset.start;
+    inspector.removeAttribute('data-playing');
+  };
   const render = () => {
     const current = copy.routes[route];
     root.querySelectorAll('[data-route]').forEach((button) => {
@@ -24,12 +34,28 @@ document.querySelectorAll('[data-channel-demo]').forEach((root) => {
     find('[data-next]').disabled = step === copy.stages.length - 1;
   };
   root.querySelectorAll('[data-route]').forEach((button) => {
-    button.addEventListener('click', () => { route = Number(button.dataset.route); step = 0; render(); });
+    button.addEventListener('click', () => { stop(); route = Number(button.dataset.route); step = 0; render(); });
   });
   root.querySelectorAll('[data-step]').forEach((button) => {
-    button.addEventListener('click', () => { step = Number(button.dataset.step); render(); });
+    button.addEventListener('click', () => { stop(); step = Number(button.dataset.step); render(); });
   });
-  find('[data-previous]').addEventListener('click', () => { step = Math.max(0, step - 1); render(); });
-  find('[data-next]').addEventListener('click', () => { step = Math.min(copy.stages.length - 1, step + 1); render(); });
-  find('[data-reset]').addEventListener('click', () => { step = 0; render(); });
+  find('[data-previous]').addEventListener('click', () => { stop(); step = Math.max(0, step - 1); render(); });
+  find('[data-next]').addEventListener('click', () => { stop(); step = Math.min(copy.stages.length - 1, step + 1); render(); });
+  find('[data-reset]').addEventListener('click', () => { stop(); step = 0; render(); });
+  play.hidden = false;
+  play.addEventListener('click', () => {
+    if (timer !== undefined) {
+      stop();
+      return;
+    }
+    if (step === copy.stages.length - 1) step = 0;
+    play.textContent = play.dataset.stop;
+    inspector.dataset.playing = '';
+    render();
+    timer = window.setInterval(() => {
+      step += 1;
+      render();
+      if (step === copy.stages.length - 1) stop();
+    }, 2000);
+  });
 });

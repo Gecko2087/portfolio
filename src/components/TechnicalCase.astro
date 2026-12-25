@@ -1,0 +1,44 @@
+---
+import '../styles/site.css';
+const { lang, title, description, category, esPath, enPath, world, back = 'casos-operativos' } = Astro.props;
+const en = lang === 'en';
+const home = en ? '/en' : '/';
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · Lucas Nieto</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="canonical" href={new URL(en ? enPath : esPath, Astro.site)} />
+    <link rel="alternate" hreflang="es" href={new URL(esPath, Astro.site)} />
+    <link rel="alternate" hreflang="en" href={new URL(enPath, Astro.site)} />
+    <script is:inline src="/theme-init.js"></script>
+  </head>
+  <body class={`world-${world} mono`}>
+    <a href="#main" class="skip">{en ? 'Skip to content' : 'Ir al contenido'}</a>
+    <header class="site-header glass"><div class="wrap header-row">
+      <a class="brand" href={home}>Lucas Nieto</a>
+      <div class="languages" aria-label={en ? 'Language' : 'Idioma'}>
+        <a href={esPath} lang="es" aria-current={!en ? 'page' : undefined}>ES</a>
+        <a href={enPath} lang="en" aria-current={en ? 'page' : undefined}>EN</a>
+      </div>
+    </div></header>
+    <main class="wrap case-page" id="main">
+      <div class="case-hero">
+        <div>
+          <a class="text-link case-back" href={home + '#' + back}>{en ? 'Back to the cases' : 'Volver a los casos'}</a>
+          <h1 class="display">{title}</h1>
+          <p class="intro">{description}</p>
+          <p>{category}.</p>
+        </div>
+        <div class="case-scene"><slot name="scene" /></div>
+      </div>
+      <slot />
+    </main>
+    <footer class="wrap footer"><p>© {new Date().getFullYear()} Lucas Nieto</p></footer>
+    <script>import '../scripts/scenes.js';</script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+---
+// Call audit: an old LCD phone. The bars are drawn, there is no audio.
+const heights = [2,3,5,7,6,8,5,3,1,1,2,4,6,5,7,4,2,1,3,6,9,8,6,7,5,3,1,1,2,3,5,4,2,1,2,2,1,1,3,5,8,6,4,2];
+const alarm = [28, 33];
+const { lang } = Astro.props;
+---
+<svg class="scn phone" data-live={Astro.props.live} viewBox="0 0 800 600" aria-hidden="true" focusable="false">
+  <rect class="body" x="40" y="18" width="720" height="564" rx="74" />
+  <rect class="glass" x="88" y="66" width="624" height="352" rx="20" />
+  <g class="wave">{heights.map((h, x) => <g class:list={['bar', { bad: x >= alarm[0] && x <= alarm[1] }]} data-d={x}>{Array.from({ length: h * 2 }, (_, y) => <rect x={108 + x * 13.3} y={196 + (y - h) * 11} width="10.6" height="8.6" />)}</g>)}</g>
+  <rect class="head" x="106" y="92" width="5" height="208" />
+  <text class="clock" id="phone-clock" x="110" y="392">00:52</text>
+  <text class="said" id="phone-said" x="318" y="366">{lang === 'en' ? 'I don’t use that' : 'Ese número ya'}</text>
+  <text class="said" id="phone-said-2" x="318" y="396">{lang === 'en' ? 'number anymore.' : 'no lo uso.'}</text>
+  <g class="keys">{[0, 1, 2, 3, 4, 5].map(i => <rect x={118 + i * 97} y="462" width="78" height="64" rx="24" />)}</g>
+</svg>

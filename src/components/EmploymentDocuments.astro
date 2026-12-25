@@ -1,0 +1,88 @@
+---
+import TechnicalCase from './TechnicalCase.astro';
+import Signature from './scenes/Signature.astro';
+const { lang } = Astro.props;
+const en = lang === 'en';
+const title = en ? 'Employment documents and acknowledgments' : 'Portal de documentos laborales con acuse';
+const description = en
+  ? 'Review a batch as an administrator, then switch to an employee view to acknowledge a fictional payslip.'
+  : 'Revisa un lote desde Administración y cambia a la vista de empleado para acusar recibo de un documento ficticio.';
+---
+<TechnicalCase {lang} world="deed" {title} {description}
+  category={en ? 'Standalone demo from the operations intranet' : 'Demo independiente de la intranet de operaciones'}
+  esPath="/proyectos/documentos-laborales" enPath="/en/projects/employment-documents">
+  <Signature slot="scene" {lang} live="sign" />
+  <section id="document-demo" class="document-demo" aria-labelledby="document-title">
+    <div class="document-bar">
+      <div><p class="document-label">{en ? 'Fictional data · browser simulation' : 'Datos ficticios · simulación en el navegador'}</p>
+      <h2 id="document-title">{en ? 'From batch review to acknowledgment' : 'De la revisión del lote al acuse'}</h2></div>
+      <button class="action secondary" type="button" id="documents-reset">{en ? 'Reset demo' : 'Reiniciar demo'}</button>
+    </div>
+    <p>{en ? 'Start with the second document: change its owner to Sample B and confirm the batch. Then try the Sample B view and return to Administration to check the history.' : 'Empieza con el segundo documento: asígnalo a Ejemplo B y confirma el lote. Luego abre la vista de Ejemplo B y vuelve a Administración para consultar el historial.'}</p>
+    <div class="document-roles" role="group" aria-label={en ? 'Demo role' : 'Rol de la demo'}>
+      <button type="button" data-document-role="admin" aria-pressed="true">{en ? 'Administration' : 'Administración'}</button>
+      <button type="button" data-document-role="a" aria-pressed="false">{en ? 'Sample A' : 'Ejemplo A'}</button>
+      <button type="button" data-document-role="b" aria-pressed="false">{en ? 'Sample B' : 'Ejemplo B'}</button>
+    </div>
+    <div class="document-grid">
+      <div class="document-surface">
+        <h3 id="document-view"></h3>
+        <ul id="document-list"></ul>
+        <button class="action primary" id="documents-confirm" type="button">{en ? 'Confirm batch' : 'Confirmar lote'}</button>
+      </div>
+      <section class="document-surface" id="documents-history-panel">
+        <h3>{en ? 'Activity history' : 'Historial de actividad'}</h3>
+        <p id="documents-empty-history">{en ? 'Batch awaiting review.' : 'Lote pendiente de revisión.'}</p>
+        <ol id="documents-history"></ol>
+      </section>
+    </div>
+    <section class="document-surface document-reader" id="document-reader" hidden>
+      <h3 id="document-reader-title"></h3>
+      <div id="document-pdf" hidden></div>
+      <form id="document-ack" novalidate>
+        <label>{en ? 'Type the demo profile name shown above' : 'Escribe el nombre del perfil de ejemplo que figura arriba'}
+          <input id="document-name" maxlength="40" autocomplete="off" required />
+        </label>
+        <label class="document-confirm"><input id="document-intent" type="checkbox" /> {en ? 'I acknowledge receipt of this fictional document.' : 'Confirmo que recibí este documento ficticio.'}</label>
+        <button class="action secondary" type="button" id="document-gesture" aria-pressed="false">{en ? 'Use sample mark' : 'Usar trazo de ejemplo'}</button>
+        <button class="action primary" type="submit">{en ? 'Record acknowledgment' : 'Registrar acuse'}</button>
+      </form>
+    </section>
+    <p id="document-status" role="status"></p>
+    <p class="document-label">{en ? 'Changes are held in memory for this visit. The sample mark illustrates the process.' : 'Los cambios quedan en memoria durante esta visita. El trazo de ejemplo ilustra el proceso.'}</p>
+    <noscript><p>{en ? 'Enable JavaScript to try the role switch.' : 'Activa JavaScript para probar el cambio de rol.'}</p></noscript>
+  </section>
+  <section class="surface document-verified" aria-labelledby="document-verified-title">
+    <h2 id="document-verified-title">{en ? 'What the original code confirms' : 'Qué confirma el código original'}</h2>
+    <p>{en ? 'Administration reviews an imported batch, corrects assignments and confirms publication. The employee can access their own document. Before recording acknowledgment, the server checks ownership, prior viewing, the normalized name, explicit confirmation and a mark. It retains a downloadable copy, metadata, a SHA-256 fingerprint and an audit event.' : 'Administración revisa el lote importado, corrige asignaciones y confirma la publicación. El empleado accede a su propio documento. Para registrar el acuse, el servidor verifica la titularidad, la apertura previa, el nombre normalizado, la confirmación explícita y el trazo. Conserva una copia descargable, metadatos, una huella SHA-256 y un evento de auditoría.'}</p>
+    <p>{en ? 'This standalone demo illustrates the flow with local state and fictional PDFs.' : 'Esta demo ilustra el recorrido con estado local y PDF ficticios.'}</p>
+  </section>
+  <script>import '../scripts/employment-documents.js';</script>
+</TechnicalCase>
+<style>
+  .document-demo { background:var(--surface); color:var(--ink); border-radius:.9rem; padding:clamp(12px,3vw,32px); }
+  .document-demo h2,.document-verified h2 { font:640 clamp(1.7rem,3.2vw,2.6rem)/1.05 var(--font-display); margin-bottom:.5rem; }
+  .document-bar,.document-roles { display:flex; gap:.55rem; flex-wrap:wrap; align-items:center; margin-bottom:.8rem; }
+  .document-bar { justify-content:space-between; }
+  .document-label { color:var(--muted); font-size:.88rem; margin-block:.5rem; }
+  .document-roles { margin-top:1rem; }
+  .document-roles button { border:1px solid var(--line); border-radius:.45rem; padding:.6rem; }
+  .document-roles button[aria-pressed="true"] { background:var(--button); color:var(--button-text); }
+  .document-grid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:.8rem; }
+  .document-surface { background:var(--inset); padding:1rem; border-radius:.6rem; }
+  .document-surface h3 { font:700 1.2rem var(--font-display); margin-bottom:.5rem; }
+  .document-surface :global(li) { padding:.65rem; background:var(--surface); border-radius:.4rem; margin-bottom:.5rem; overflow-wrap:anywhere; }
+  #document-list :global(button), #document-list :global(select) { margin-block:.35rem; }
+  #document-list :global(button), #document-list :global(select), #document-name { border:1px solid var(--line); background:var(--inset); color:var(--ink); border-radius:.35rem; padding:.45rem; }
+  .document-reader,.document-verified { margin-top:.85rem; }
+  .document-reader :global(iframe) { border:1px solid var(--line); width:100%; height:17rem; margin:.5rem 0; }
+  #document-ack { display:grid; justify-items:start; gap:.6rem; margin-top:.6rem; }
+  #document-ack label:not(.document-confirm) { display:grid; gap:.35rem; }
+  #document-name { width:min(100%,20rem); }
+  #document-gesture[aria-pressed="true"] { background:var(--hot); color:var(--hot-ink); }
+  #document-status:not(:empty) { margin-top:.75rem; padding:.55rem; background:var(--inset); border-radius:.4rem; }
+  .document-demo [hidden] { display:none; }
+  .document-verified { padding:clamp(16px,3vw,28px); }
+  .document-verified p + p { margin-top:.6rem; }
+  @media(max-width:680px) { .document-grid { grid-template-columns:minmax(0,1fr); } }
+</style>

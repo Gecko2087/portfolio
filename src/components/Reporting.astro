@@ -1,5 +1,9 @@
 ---
 import '../styles/site.css';
+import Loom from './scenes/Loom.astro';
+import font from '../styles/fonts/archivo.woff2?url';
+import { demo, period, scenarios } from '../data/report-demo.js';
+import { buildReport } from '../scripts/report-engine.js';
 const { lang } = Astro.props;
 const en = lang === 'en';
 const home = en ? '/en' : '/';
@@ -9,6 +13,16 @@ const title = en ? 'Reporting automation' : 'Automatización de informes';
 const description = en
   ? 'I automated source downloads, data reconciliation, workbook generation and scheduled delivery for operations reports.'
   : 'Automaticé la descarga de fuentes, la conciliación de datos, la generación de planillas y el envío programado de informes operativos.';
+const files = demo[lang];
+const initial = scenarios.duplicate(files.texts);
+const first = buildReport({ period, headers: files.headers, texts: initial });
+const number = new Intl.NumberFormat(en ? 'en' : 'es-AR', { maximumFractionDigits: 2 });
+const cells = (row) => [row.agent, row.hours, row.calls, row.minutes, row.sales, row.amount].map(value => typeof value === 'number' ? number.format(value) : value);
+const repeated = first.duplicates.map(item => item.line).join(', ');
+const options = en
+  ? [['duplicate', 'Repeated rows'], ['missing', 'Missing source'], ['conflict', 'Conflicting record'], ['retry', 'Delivery fails'], ['clean', 'Everything arrives']]
+  : [['duplicate', 'Filas repetidas'], ['missing', 'Falta una fuente'], ['conflict', 'Registro contradictorio'], ['retry', 'Falla el envío'], ['clean', 'Llega todo bien']];
+const columns = en ? ['Agent', 'Hours', 'Calls', 'Minutes', 'Sales', 'Amount'] : ['Agente', 'Horas', 'Llamadas', 'Minutos', 'Ventas', 'Importe'];
 ---
 <!doctype html>
 <html lang={lang}>
@@ -17,13 +31,14 @@ const description = en
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title} · Lucas Nieto</title>
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={new URL(en ? enPath : esPath, Astro.site)} />
     <link rel="alternate" hreflang="es" href={new URL(esPath, Astro.site)} />
     <link rel="alternate" hreflang="en" href={new URL(enPath, Astro.site)} />
     <script is:inline src="/theme-init.js"></script>
   </head>
-  <body>
+  <body class="world-loom mono">
     <a class="skip" href="#main">{en ? 'Skip to content' : 'Ir al contenido'}</a>
     <header class="site-header glass"><div class="wrap header-row">
       <a class="brand" href={home}>Lucas Nieto</a>
@@ -33,33 +48,154 @@ const description = en
       </div>
     </div></header>
     <main class="wrap case-page reporting" id="main">
-      <a class="text-link case-back" href={home + '#impacto'}>← {en ? 'Experience and impact' : 'Experiencia e impacto'}</a>
-      <div class="case-grid">
-        <div><p class="eyebrow">{en ? 'Operations automation' : 'Automatización de operaciones'}</p><h1>{title}</h1></div>
+      <a class="text-link case-back" href={home + '#casos-operativos'}>{en ? 'Operations case studies' : 'Casos de operaciones'}</a>
+      <div class="report-top">
+        <h1 class="display">{title}</h1>
         <p class="intro">{description}</p>
+        <p class="report-note">{en
+          ? 'Try to break the report below. The files are editable, the data is fictional and everything runs in your browser. I wrote this version for the portfolio.'
+          : 'Intenta romper el informe de abajo. Los archivos se pueden editar, los datos son ficticios y todo corre en tu navegador. Escribí esta versión para el portfolio.'}</p>
       </div>
-      <section class="surface report-panel" aria-labelledby="report-impact">
-        <div>
-          <p class="eyebrow">{en ? 'October 2026 · operations reporting' : 'Octubre de 2026 · informes operativos'}</p>
-          <h2 id="report-impact">{en ? '243 distinct reporting runs' : '243 cortes distintos de informes'}</h2>
-          <p>{en ? 'Execution records cover 10 report families and add up to 28 h 43 min of automated processing. I counted the first recorded successful run for each reporting period in each family.' : 'Los registros cubren 10 familias de informes y suman 28 h 43 min de ejecución automática. Para cada período y familia, conté la primera ejecución exitosa registrada.'}</p>
+
+      <section class="bench" id="report-demo" aria-labelledby="bench-title" data-lang={lang}>
+        <header class="bench-head">
+          <h2 id="bench-title">{en ? 'Daily report for November 16, 2026' : 'Informe diario del 16 de noviembre de 2026'}</h2>
+          <div class="bench-scenarios" role="group" aria-label={en ? 'What happens today' : 'Qué pasa hoy'}>
+            {options.map(([key, label], index) => <button type="button" data-scenario={key} aria-pressed={index === 0 ? 'true' : 'false'}>{label}</button>)}
+          </div>
+        </header>
+        <div class="bench-grid">
+          <div class="bench-files">
+            <h3>{en ? 'Source files' : 'Archivos de origen'}</h3>
+            {Object.entries(files.names).map(([kind, name]) => <div class="bench-file" data-file={kind}>
+              <label for={'file-' + kind}>{name}</label>
+              <textarea id={'file-' + kind} data-source={kind} rows={initial[kind].split('\n').length} spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off">{initial[kind]}</textarea>
+            </div>)}
+          </div>
+          <div class="bench-loom"><Loom {lang} live="weave" tall /></div>
+          <div class="bench-output">
+            <div class="bench-verdict" id="report-verdict" data-state="ready">
+              <h3 id="report-status" role="status">{en ? 'Ready to deliver' : 'Listo para entregar'}</h3>
+              <p id="report-detail">{en ? 'Identical repeated rows were left out, so the totals did not change.' : 'Las filas repetidas e idénticas quedaron afuera, así que los totales no cambiaron.'}</p>
+              <ul id="report-issues"></ul>
+            </div>
+            <p class="bench-balance" id="report-balance">{en ? `${first.totals.read} rows read = ${first.totals.used} used + ${first.totals.duplicates} repeated + ${first.totals.rejected} rejected` : `${first.totals.read} filas leídas = ${first.totals.used} usadas + ${first.totals.duplicates} repetidas + ${first.totals.rejected} rechazadas`} <mark>{files.names.calls}, {en ? 'lines' : 'líneas'} {repeated}</mark></p>
+            <div class="bench-table" tabindex="0" role="region" aria-label={en ? 'Report preview' : 'Vista del informe'}>
+              <table>
+                <thead><tr>{columns.map(name => <th scope="col">{name}</th>)}</tr></thead>
+                <tbody id="report-rows">{first.table.map(row => <tr>{cells(row).map(value => <td>{value}</td>)}</tr>)}</tbody>
+              </table>
+            </div>
+            <div class="bench-actions">
+              <button class="action primary" type="button" id="report-deliver">{en ? 'Deliver report' : 'Entregar informe'}</button>
+              <button class="action secondary" type="button" id="report-download">{en ? 'Download CSV' : 'Descargar CSV'}</button>
+              <button class="bench-reset" type="button" id="report-reset">{en ? 'Start over' : 'Empezar de nuevo'}</button>
+            </div>
+            <h3 class="bench-log-title">{en ? 'Delivery log' : 'Registro de entregas'}</h3>
+            <ol class="bench-log" id="report-log"><li>{en ? 'Nothing delivered yet.' : 'Todavía no se entregó nada.'}</li></ol>
+          </div>
         </div>
+        <noscript><p>{en ? 'Enable JavaScript to run the report.' : 'Activa JavaScript para ejecutar el informe.'}</p></noscript>
       </section>
-      <section class="surface report-panel" aria-labelledby="manual-estimate">
-        <h2 id="manual-estimate">{en ? '150–299 hours of estimated manual work' : '150–299 horas de trabajo manual estimado'}</h2>
-        <p>{en ? 'For 221 comparable reporting runs, I estimated the manual minutes required for downloading, preparing, checking and delivering each report, then multiplied by the run count for each family. The other 22 runs were audits whose effort depends on the number of cases in each batch.' : 'Para los 221 cortes comparables, estimé los minutos que habría llevado descargar, preparar, revisar y entregar cada informe. Multipliqué ese esfuerzo por la cantidad de cortes de cada familia. Los otros 22 fueron auditorías cuyo esfuerzo depende de la cantidad de casos de cada lote.'}</p>
-      </section>
-      <section class="surface report-panel" aria-labelledby="savings-estimate">
-        <h2 id="savings-estimate">{en ? '129–279 hours of potential savings' : '129–279 horas de ahorro potencial'}</h2>
-        <p>{en ? 'This scenario deducts five minutes of human review for each of the 221 comparable runs and two hours of shared maintenance. Measuring actual savings requires timing review and rework, and confirming which reports the team would have produced manually.' : 'Este escenario descuenta cinco minutos de revisión humana por cada uno de los 221 cortes comparables y dos horas de mantenimiento común. Para calcular el ahorro real, falta cronometrar la revisión y las correcciones, y confirmar qué informes habría preparado manualmente el equipo.'}</p>
-      </section>
+
+      <div class="report-notes">
+        <section aria-labelledby="report-decisions">
+          <h2 id="report-decisions">{en ? 'Three rules behind it' : 'Tres reglas detrás'}</h2>
+          <dl>
+            <dt>{en ? 'A gap stops the delivery' : 'Un faltante frena la entrega'}</dt>
+            <dd>{en ? 'A report with a source missing still looks complete to the person who receives it. Holding it and naming the file is safer than sending a low total.' : 'A quien recibe un informe con una fuente menos, el informe le parece completo. Es más seguro retenerlo y nombrar el archivo que enviar un total más bajo.'}</dd>
+            <dt>{en ? 'Every row is accounted for' : 'Todas las filas tienen destino'}</dt>
+            <dd>{en ? 'Rows read must equal rows used, repeated and rejected. I learned this at work, when a field with empty values made a report return a smaller total without any error.' : 'Las filas leídas deben coincidir con la suma de usadas, repetidas y rechazadas. Lo aprendí en el trabajo, cuando un campo con valores vacíos hizo que un informe diera un total menor sin mostrar ningún error.'}</dd>
+            <dt>{en ? 'Retrying never sends it twice' : 'Reintentar no lo envía dos veces'}</dt>
+            <dd>{en ? 'The period is logged as delivered only after the delivery succeeds. If the data changes later, the new file goes out as a correction.' : 'El período se registra como entregado recién cuando el envío sale bien. Si después cambian los datos, el archivo nuevo sale como corrección.'}</dd>
+          </dl>
+        </section>
+        <section aria-labelledby="report-impact" id="medicion">
+          <h2 id="report-impact">{en ? 'What I can measure at work' : 'Qué puedo medir en mi trabajo'}</h2>
+          <p>{en
+            ? 'In October 2026 the logs show 243 completed reporting runs across 10 report families, with 28 h 43 min of unattended processing. A run is one report family for one period, counted once at its first success.'
+            : 'En octubre de 2026 los registros muestran 243 cortes de informes completados en 10 familias, con 28 h 43 min de ejecución desatendida. Un corte es una familia de informe en un período y se cuenta una sola vez, en su primera ejecución exitosa.'}</p>
+          <p>{en
+            ? 'That is volume and machine time. It does not tell you how many hours the team saved. To know that I still need to time the manual version, the review and the corrections on a sample of runs.'
+            : 'Eso es volumen y tiempo de máquina. No dice cuántas horas ahorró el equipo. Para saberlo falta cronometrar la versión manual, la revisión y las correcciones en una muestra de cortes.'}</p>
+        </section>
+      </div>
+      <p class="report-next"><a class="text-link" href={en ? '/en/projects/quality-review' : '/proyectos/revision-calidad'}>{en ? 'Next case: conversation quality audit' : 'Siguiente caso: auditoría de conversaciones'}</a>
+        <a class="text-link" href={home + '#contacto'}>{en ? 'Contact Lucas' : 'Contactar a Lucas'}</a></p>
     </main>
+    <footer class="wrap footer"><p>© {new Date().getFullYear()} Lucas Nieto</p></footer>
+    <script>import '../scripts/report-demo-ui.js';</script>
+    <script>import '../scripts/scenes.js';</script>
   </body>
 </html>
 
 <style>
-  .reporting .case-grid { align-items: end; margin-block: 16px 30px; }
-  .report-panel { display: grid; gap: 18px; margin-block: 16px; padding: clamp(18px, 3vw, 32px); }
-  .report-panel h2 { font: 700 clamp(1.4rem, 3vw, 2rem)/1.14 var(--font-display); margin-block: 5px 9px; }
-  .report-panel p:not(.eyebrow) { color: var(--muted); max-width: 80ch; }
+  .report-top { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:1rem clamp(2rem,5vw,5rem); align-items:end; margin-block:.4rem clamp(1.6rem,3vw,2.6rem); }
+  .report-top h1 { grid-row:span 2; font-family:var(--font-display); font-size:clamp(2.4rem,5.6vw,5.4rem); line-height:.98; text-wrap:balance; }
+  .report-top .intro { color:var(--ink); line-height:1.5; max-width:46ch; }
+  .report-note { color:var(--muted); max-width:60ch; line-height:1.55; }
+
+  /* Left to right: the files, the cloth they weave, the report that comes out. */
+  .bench { --code:ui-monospace,Consolas,monospace; background:var(--surface); border-radius:1rem; width:min(1400px,100vw - 2*var(--gutter) - 15px); margin-inline:calc((100% - min(1400px,100vw - 2*var(--gutter) - 15px))/2); }
+  .bench-head { padding:clamp(16px,2vw,28px) clamp(16px,2vw,28px) 0; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.9rem 2rem; }
+  .bench h2 { font:640 clamp(1.3rem,1.9vw,1.7rem)/1.15 var(--font-display); letter-spacing:-.02em; }
+  .bench h3 { font-weight:640; }
+  .bench-scenarios { display:flex; flex-wrap:wrap; gap:.4rem; }
+  .bench-scenarios button { min-height:44px; padding:.45rem .85rem; border:1px solid var(--line); border-radius:.6rem; font-weight:560; font-size:.95rem; }
+  .bench-scenarios button:hover { border-color:var(--ink); }
+  .bench-scenarios button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:var(--bg); }
+  .bench-grid { display:grid; grid-template-columns:minmax(0,3.3fr) minmax(0,3.5fr) minmax(0,5.2fr); gap:clamp(18px,2.4vw,36px); padding:clamp(16px,2vw,28px); }
+  .bench-files,.bench-output { min-width:0; }
+  .bench-loom { position:sticky; top:5.2rem; align-self:start; }
+  .bench-file { margin-top:.9rem; --tone:var(--p1); }
+  .bench-file[data-file=sales] { --tone:var(--thread); } .bench-file[data-file=shifts] { --tone:var(--p2); }
+  .bench-file label { display:flex; align-items:center; gap:.5rem; font:600 .88rem/1.4 var(--code); margin-bottom:.35rem; }
+  .bench-file label::before { content:""; width:1.5rem; height:.6rem; border-radius:2px; background:var(--tone); border:1px solid var(--line); }
+  .bench-file[data-problem=true] label { color:var(--hot-text); }
+  .bench-file[data-problem=true] label::before { background:var(--hot); border-color:var(--hot); }
+  .bench textarea { display:block; width:100%; background:var(--inset); color:var(--ink); border:1px solid var(--line); border-radius:.5rem; padding:.55rem .7rem; font:.84rem/1.55 var(--code); resize:vertical; overflow-x:auto; }
+  .bench-file[data-problem=true] textarea { border-color:var(--hot-text); }
+
+  .bench-verdict { min-height:7rem; border-radius:.7rem; padding:1rem 1.1rem; background:var(--inset); transition:background .35s,color .35s; }
+  .bench-verdict h3 { font:640 clamp(1.4rem,2.1vw,1.8rem)/1.15 var(--font-display); letter-spacing:-.025em; margin-bottom:.35rem; }
+  .bench-verdict p { color:var(--muted); max-width:58ch; }
+  .bench-verdict ul { margin-top:.4rem; }
+  .bench-verdict:is([data-state=held],[data-state=failed]) { background:var(--hot); color:var(--hot-ink); --focus:#1d1503; }
+  .bench-verdict:is([data-state=held],[data-state=failed]) p { color:inherit; }
+  .bench-verdict :global(li button) { text-align:start; min-height:32px; text-decoration:underline; text-underline-offset:3px; }
+  .bench-verdict :global(li) { overflow-wrap:anywhere; }
+  .bench-balance { margin-block:1.1rem .7rem; font-variant-numeric:tabular-nums; }
+  .bench-balance :global(mark) { background:none; color:inherit; font-weight:640; text-decoration:underline; text-decoration-color:var(--hot); text-decoration-thickness:3px; text-underline-offset:4px; }
+  .bench-table { overflow-x:auto; }
+  .bench table { width:100%; border-collapse:collapse; font-size:.92rem; font-variant-numeric:tabular-nums; }
+  .bench :global(:is(th,td)) { padding:.55rem .5rem; border-bottom:1px solid var(--line); text-align:end; white-space:nowrap; }
+  .bench :global(tr > :first-child) { text-align:start; padding-inline-start:0; }
+  .bench :global(tr > :last-child) { padding-inline-end:0; }
+  .bench th { font-weight:560; color:var(--muted); }
+  .bench-table[data-stale=true] :global(td) { color:var(--muted); text-decoration:line-through; }
+  .bench-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; margin-block:1.1rem 1.4rem; }
+  .bench-actions .secondary { background:none; }
+  .bench-reset { min-height:44px; padding-inline:.5rem; text-decoration:underline; text-underline-offset:4px; }
+  .bench-log { margin-top:.4rem; font-size:.92rem; color:var(--muted); }
+  .bench-log :global(li) { padding-block:.35rem; }
+
+  .report-notes { display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:clamp(24px,5vw,72px); margin-block:clamp(40px,7vw,88px) 2rem; }
+  .report-notes h2 { font:640 clamp(1.6rem,2.4vw,2.2rem)/1.1 var(--font-display); letter-spacing:-.03em; margin-bottom:1rem; }
+  .report-notes dt { font-weight:640; }
+  .report-notes dd { margin-bottom:1.1rem; }
+  .report-notes :is(dd,p) { color:var(--muted); max-width:62ch; line-height:1.55; }
+  .report-notes p + p { margin-top:.8rem; }
+  .report-next { display:flex; flex-wrap:wrap; gap:.2rem 1.5rem; }
+  .report-next a { padding-inline:0; }
+  @media (max-width:1080px) {
+    .bench-grid { grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); }
+    .bench-loom { position:static; order:-1; grid-column:1/-1; overflow:hidden; }
+    .bench-loom :global(.scn) { height:15rem; }
+  }
+  @media (max-width:860px) {
+    .report-top,.bench-grid,.report-notes { grid-template-columns:minmax(0,1fr); }
+    .report-top h1 { grid-row:auto; }
+    .bench-output { order:-1; }
+    .bench-loom { order:-2; }
+  }
 </style>

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 const root = new URL('../', import.meta.url);
 const output = new URL('dist/', root);
 const legacy = [
-  'cv.html', 'cv-en.html', 'lab.html', 'lab-en.html', 'lab.css',
+  'cv.html', 'cv-en.html', 'lab.html', 'lab-en.html', 'lab.css', 'lab-metro.css',
   'lab.js', 'lab-en.js', 'lab-core.js', 'lab-core-en.js', 'language.js',
   'app.js', 'app-en.js', 'contact-config.js', 'contact.js', 'polish.js',
   'system-scene.js', 'theme-init.js', 'favicon.svg',

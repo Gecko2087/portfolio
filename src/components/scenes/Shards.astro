@@ -1,0 +1,9 @@
+---
+// Postrevix: a mail item put back together piece by piece.
+const pieces = ['120,150 300,150 250,290 120,260', '300,150 480,150 430,270 250,290', '480,150 680,150 680,240 560,300 430,270', '120,260 250,290 220,420 120,460', '250,290 430,270 400,400 220,420', '430,270 560,300 540,430 400,400', '560,300 680,240 680,460 540,430', '120,460 220,420 400,400 380,500 120,500', '400,400 540,430 680,460 680,500 380,500'];
+---
+<svg class="scn shards" data-live={Astro.props.live} viewBox="0 0 800 600" aria-hidden="true" focusable="false">
+  <defs>{pieces.map((points, i) => <clipPath id={'shard' + i}><polygon points={points} /></clipPath>)}</defs>
+  <path class="ghost" d="M120 150h560v350H120z" />
+  {pieces.map((_, i) => <g class={'shard s' + i} data-d={i * 9}><g clip-path={`url(#shard${i})`}><rect class="env" x="120" y="150" width="560" height="350" /><path class="flap" d="M120 150 400 350 680 150" /><path class="flap" d="M120 500 320 294M680 500 480 294" /><path class="mail-edge" d="M120 150h560v350H120z" /><rect class="stamp" x="580" y="174" width="74" height="86" rx="4" /></g></g>)}
+</svg>

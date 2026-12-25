@@ -1,0 +1,22 @@
+---
+// Reporting: three sources woven into one cloth. A missing file leaves a visible hole.
+// Twill cloth: each band belongs to one source, so a missing file opens a band of bare warp.
+const bands = [0,0,0,0,2,2,1,1,1,1,1,2,2,0,0,0,0,0,0,1,1,2,2,2,2,1,1,1,1,0,0,2,2,2,1,1,0,0,0,0,2,2];
+const { lang, live, tall } = Astro.props;
+// The tall loom stands between the files and the report inside the case.
+const w = tall ? 340 : 640;
+const warps = Array.from({ length: w / 10 + 1 }, (_, i) => i);
+const lean = i => (Math.floor(i / 7) % 2 ? 6 - i % 7 : i % 7) % 4;
+const names = lang === 'en' ? ['sales', 'shifts', 'calls'] : ['ventas', 'turnos', 'llamadas'];
+---
+<svg class="scn loom" data-live={live} viewBox={tall ? '34 14 432 572' : '0 0 800 600'} preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">
+  <defs>
+    {[0,1,2,3].map(n => <Fragment><pattern id={'tw' + n} width="40" height="9" patternUnits="userSpaceOnUse" x={75 + n * 10}><rect width="21" height="9" fill="#fff" /></pattern><mask id={'twill-' + n}><rect x="80" y="0" width={w} height="600" fill={`url(#tw${n})`} /></mask></Fragment>)}
+  </defs>
+  <g class="warp">{warps.map(i => <line x1={80 + i * 10} x2={80 + i * 10} y1="40" y2="560" />)}</g>
+  {bands.map((source, i) => <g class:list={['weft', 'w' + source, { knot: [15, 16, 22, 26].includes(i), late: source === 1 && i > 17 && i < 29 }]} data-d={i}><rect class="base" x="80" y={106 + i * 9} width={w} height="8" rx="2" /><rect x="80" y={105.5 + i * 9} width={w} height="9" mask={`url(#twill-${lean(i)})`} /></g>)}
+  <g class="loose"><path d="M80 262c-22 6-18 40-40 34M80 370c-20-6-26 22-42 18" /><path transform={`translate(${w - 640} 0)`} d="M720 316c24-4 16 44 38 40" /></g>
+  <g class="beams"><rect x="52" y="26" width={w + 56} height="34" rx="8" /><rect x="52" y="540" width={w + 56} height="34" rx="8" /></g>
+  <g class={tall ? 'narrow' : undefined}><g class="shuttle"><path d="M-62 0c24-20 100-20 124 0c-24 20-100 20-124 0z" /><rect x="-24" y="-7" width="48" height="14" rx="7" /></g></g>
+  <g class="tags">{names.map((name, i) => <g class={'t' + i} transform={`translate(${tall ? 137 + i * 113 : 190 + i * 210} 43)`}><rect x={tall ? -52 : -62} y="-13" width={tall ? 104 : 124} height="26" rx="5" /><text y="6">{name}</text></g>)}</g>
+</svg>

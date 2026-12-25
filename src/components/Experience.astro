@@ -1,44 +1,63 @@
 ---
+import BrandMark from './BrandMark.astro';
+const technologies = ['React', 'TypeScript', 'Vue', 'Laravel', 'Cloudflare Workers', 'Next.js', 'Astro', 'Tailwind CSS'];
 const { lang } = Astro.props;
 const en = lang === 'en';
+const practice = en ? [
+  ['Full stack development', 'Web tools and integrations with React, NestJS, PHP, Laravel and SQL.'],
+  ['AI integration', 'Quality modules with call transcripts, speaker identification and evidence for human review.'],
+  ['Deployment', 'Services on Linux with Docker and Nginx, plus verified off-site backups.'],
+] : [
+  ['Desarrollo full stack', 'Herramientas web e integraciones con React, NestJS, PHP, Laravel y SQL.'],
+  ['Integración de IA', 'Módulos de calidad con transcripción de llamadas, identificación de hablantes y revisión humana de la evidencia.'],
+  ['Despliegue', 'Servicios en Linux con Docker y Nginx, y copias externas verificadas.'],
+];
+const studies = en ? [
+  ['Higher Technical Diploma in Programming', 'Teclab, 2022–2024'],
+  ['University Diploma in Full Stack Web Development with JavaScript', 'UNCA and Nodo Tecnológico, 2024–2025, 160 hours'],
+  ['Next.js and Prisma ORM', 'Nodo Tecnológico, 2026'],
+  ['Docker Fundamentals', 'Nodo Tecnológico, 2026'],
+  ['Web Application Development with AI', 'Nodo Tecnológico, 2026'],
+  ['Generative AI: Fundamentals and Practical Projects', 'Nodo Tecnológico, 2025'],
+] : [
+  ['Técnico Superior en Programación', 'Teclab, 2022–2024'],
+  ['Diplomatura Universitaria en Desarrollo Web Full Stack con JavaScript', 'UNCA y Nodo Tecnológico, 2024–2025, 160 horas'],
+  ['Next.js y Prisma ORM', 'Nodo Tecnológico, 2026'],
+  ['Fundamentos de Docker', 'Nodo Tecnológico, 2026'],
+  ['Desarrollo de Aplicaciones Web con Inteligencia Artificial', 'Nodo Tecnológico, 2026'],
+  ['IA Generativa: Fundamentos y Proyectos Prácticos', 'Nodo Tecnológico, 2025'],
+];
 ---
-<section id="sobre" class="wrap section-space">
-  <h2 class="section-title mb-7">{lang === 'en' ? 'Experience' : 'Experiencia'}</h2>
-  <div class="experience-panel surface" data-reveal>
-    <p class="job-title">{en ? 'IT Lead' : 'Responsable de IT'} <span class="employer">@ Talking América</span><span class="job-period">{en ? '2020 — present' : '2020 — presente'}</span></p>
+<section id="sobre"><div class="wrap experience">
+  <div>
+    <h2 class="section-title">{en ? 'Experience' : 'Experiencia'}</h2>
+    <p class="job">{en ? 'IT Lead at Talking América, since 2020' : 'Responsable de IT en Talking América, desde 2020'}</p>
     <p>{en ? 'I develop internal web applications, integrate customer service systems and maintain services on Linux.' : 'Desarrollo aplicaciones web internas, integro sistemas de atención y mantengo servicios en Linux.'}</p>
-    <p>{en ? 'I provide technical support for a contact center of about 50 people, including agents and supervisors. I coordinate one IT team member, whom I trained on our systems and processes and continue to mentor.' : 'Doy soporte tecnológico a una operación de contact center de cerca de 50 personas, entre agentes y supervisores. Coordino a un integrante de IT, a quien capacité en los sistemas y procesos del área y sigo acompañando en su desarrollo técnico.'}</p>
-    <div class="practice-grid">
-      <div class="practice-item">
-        <h3>{en ? 'Reporting automation' : 'Automatización de informes'}</h3>
-        <p>{en ? 'Extraction, reconciliation and delivery for operational reports.' : 'Extracción, conciliación y entrega de informes operativos.'}</p>
-      </div>
-      <div class="practice-item">
-        <h3>{en ? 'Applied AI' : 'IA aplicada'}</h3>
-        <p>{en ? 'Quality review with call transcripts, speaker identification and evidence for human review.' : 'Control de calidad con transcripción de llamadas, identificación de hablantes y revisión humana de la evidencia.'}</p>
-      </div>
-      <div class="practice-item">
-        <h3>DevOps</h3>
-        <p>{en ? 'Deployment with Docker and Nginx. Off-site backups are verified before retention runs.' : 'Despliegues con Docker y Nginx. Verificación de copias externas antes de aplicar la retención.'}</p>
-      </div>
-    </div>
-    <a href={en ? '/cv-en.html' : '/cv.html'}>{en ? 'Experience and education in my CV' : 'Experiencia y formación en mi CV'}</a>
+    <p>{en ? 'I support a contact center of about 50 people, including agents and supervisors. I coordinate one IT team member, whom I trained and continue to mentor.' : 'Doy soporte a un centro de contacto de cerca de 50 personas, entre agentes y supervisores. Coordino a un integrante de IT, a quien capacité y sigo acompañando.'}</p>
+    <a class="action secondary" href={en ? '/cv-en.html' : '/cv.html'}>{en ? 'View CV' : 'Ver CV'}</a>
   </div>
-  <div class="experience-panel surface mt-5" id="impacto">
-    <p class="eyebrow">{en ? 'October 2026' : 'Octubre de 2026'}</p>
-    <h3 class="font-display text-2xl font-bold">{en ? 'Impact of reporting automation' : 'Impacto de la automatización de informes'}</h3>
-    <dl class="practice-grid impact-grid">
-      <div class="practice-item">
-        <dt>{en ? 'Reporting runs verified in logs' : 'Cortes verificados en registros'}</dt><dd>243</dd>
-      </div>
-      <div class="practice-item">
-        <dt>{en ? 'Total automated processing time' : 'Tiempo total de ejecución automática'}</dt><dd>28 h 43 min</dd>
-      </div>
-      <div class="practice-item">
-        <dt>{en ? 'Estimated equivalent manual effort' : 'Esfuerzo manual equivalente estimado'}</dt><dd>150–299 h</dd>
-      </div>
-    </dl>
-    <p>{en ? 'The processing total covers 243 runs. The manual estimate covers 221 comparable runs. Actual net savings remain to be measured.' : 'El tiempo automático cubre 243 cortes. La estimación manual corresponde a 221 cortes comparables. El ahorro neto sigue pendiente de medición.'}</p>
-    <a class="motion-link" href={en ? '/en/projects/reporting' : '/proyectos/control-informes'}>{en ? 'See the calculation' : 'Ver cómo se calculó'} →</a>
+  <div>
+    <dl>{practice.map(([name, detail]) => <div><dt>{name}</dt><dd>{detail}</dd></div>)}</dl>
+    <ul class="tech" role="list" aria-label={en ? 'Technologies I use' : 'Tecnologías que utilizo'}>{technologies.map(name => <li><BrandMark name={name} />{name}</li>)}</ul>
   </div>
-</section>
+  <div class="studies"><h3>{en ? 'Education' : 'Formación'}</h3><ul role="list">{studies.map(([name, detail]) => <li><strong>{name}</strong><span>{detail}</span></li>)}</ul></div>
+</div></section>
+<style>
+  .experience { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:2rem clamp(2rem,6vw,6rem); padding-block:clamp(2.5rem,6vw,5rem); }
+  #sobre { position:relative; background:var(--stage); color:var(--stage-ink); scroll-margin-top:4rem; }
+  .experience .section-title { font-size:clamp(2.8rem,5.4vw,5rem); }
+  .experience .action { background:var(--stage-ink); color:var(--stage); border-color:transparent; }
+  .job { font:640 clamp(1.4rem,2vw,1.9rem)/1.15 var(--font-display); margin-top:1rem; }
+  .job ~ p { margin-top:.8rem; max-width:58ch; }
+  .action { margin-top:1.4rem; }
+  dl > div + div { margin-top:1.2rem; }
+  dt { font:640 clamp(1.3rem,1.8vw,1.7rem)/1.15 var(--font-display); }
+  dd { margin-top:.3rem; max-width:58ch; }
+  .studies { grid-column:1/-1; }
+  .studies h3 { font:640 clamp(1.6rem,2.6vw,2.4rem)/1.1 var(--font-display); }
+  .studies ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:1.3rem 2.5rem; margin-top:1.2rem; }
+  .studies :is(strong,span) { display:block; }
+  .tech { display:flex; flex-wrap:wrap; gap:.7rem 1.5rem; margin-top:2rem; }
+  .tech li { display:flex; align-items:center; gap:.5rem; font-weight:600; font-size:.95rem; }
+  @media (max-width:800px) { .experience { grid-template-columns:minmax(0,1fr); } }
+</style>

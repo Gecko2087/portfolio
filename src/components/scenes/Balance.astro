@@ -1,0 +1,17 @@
+---
+// Reconciliation: hours worked against hours billed. One extra block tips it.
+const left = Array.from({ length: 9 }, (_, i) => i);
+const { lang } = Astro.props;
+const labels = lang === 'en' ? ['worked', 'billed'] : ['trabajadas', 'facturadas'];
+const at = i => [-58 + (i % 3) * 58, -36 - Math.floor(i / 3) * 50];
+---
+<svg class="scn balance" data-live={Astro.props.live} viewBox="0 0 800 600" aria-hidden="true" focusable="false">
+  <path class="base" d="M374 176h52l26 356h-104z" /><rect class="base" x="240" y="526" width="320" height="34" rx="6" />
+  <g class="beam"><rect x="112" y="160" width="576" height="26" rx="13" />
+    <g transform="translate(140 173)"><g class="pan"><path class="rope" d="M0 0-96 196M0 0 96 196" /><path class="dish" d="M-120 196h240c-8 40-60 52-120 52s-112-12-120-52z" />
+      {left.map(i => <rect class="hour" x={at(i)[0] - 26} y={196 + at(i)[1] - 12} width="52" height="46" rx="5" />)}<text y="236">{labels[0]}</text></g></g>
+    <g transform="translate(660 173)"><g class="pan"><path class="rope" d="M0 0-96 196M0 0 96 196" /><path class="dish" d="M-120 196h240c-8 40-60 52-120 52s-112-12-120-52z" />
+      {left.map(i => <rect class="hour" x={at(i)[0] - 26} y={196 + at(i)[1] - 12} width="52" height="46" rx="5" />)}<g class="extra"><rect x="-26" y="-2" width="52" height="46" rx="5" /><text y="30">+1</text></g><text y="236">{labels[1]}</text></g></g>
+  </g>
+  <circle class="pivot" cx="400" cy="173" r="34" /><circle class="hub" cx="400" cy="173" r="12" />
+</svg>

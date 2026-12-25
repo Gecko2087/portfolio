@@ -1,10 +1,11 @@
 ---
 import '../styles/site.css';
+import Swarm from './scenes/Swarm.astro';
 const { lang } = Astro.props;
 const en = lang === 'en';
 const home = en ? '/en' : '/';
 const path = en ? '/en/projects/quality-review' : '/proyectos/revision-calidad';
-const title = en ? 'WiseCX quality audit' : 'Auditoría de calidad WiseCX';
+const title = en ? 'Conversation quality audit' : 'Auditoría de conversaciones';
 ---
 <!doctype html>
 <html lang={lang}>
@@ -13,13 +14,13 @@ const title = en ? 'WiseCX quality audit' : 'Auditoría de calidad WiseCX';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} · Lucas Nieto</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="description" content={en ? 'Explore a WiseCX quality audit workflow and try human review with synthetic tickets.' : 'Conoce un flujo de auditoría WiseCX y prueba la revisión humana con tickets sintéticos.'} />
+    <meta name="description" content={en ? 'Explore a Conversation quality audit workflow and try human review with synthetic tickets.' : 'Conoce un flujo de auditoría de conversaciones y prueba la revisión humana con tickets sintéticos.'} />
     <link rel="canonical" href={new URL(path, Astro.site)} />
     <link rel="alternate" hreflang="es" href={new URL('/proyectos/revision-calidad', Astro.site)} />
     <link rel="alternate" hreflang="en" href={new URL('/en/projects/quality-review', Astro.site)} />
     <script is:inline src="/theme-init.js"></script>
   </head>
-  <body>
+  <body class="world-swarm mono">
     <a class="skip" href="#main">{en ? 'Skip to content' : 'Ir al contenido'}</a>
     <header class="site-header glass"><div class="wrap header-row">
       <a class="brand" href={home}>Lucas Nieto</a>
@@ -28,35 +29,44 @@ const title = en ? 'WiseCX quality audit' : 'Auditoría de calidad WiseCX';
         <a href="/en/projects/quality-review" lang="en" aria-current={en ? 'page' : undefined}>EN</a>
       </div>
     </div></header>
-    <main class="wrap case-page" id="main">
-      <a class="text-link case-back" href={home + '#proyectos'}>← {en ? 'Selected projects' : 'Proyectos seleccionados'}</a>
-      <div class="case-grid quality-intro">
-        <div><p class="eyebrow">{en ? 'WiseCX · Python · Playwright · SQLite' : 'WiseCX · Python · Playwright · SQLite'}</p><h1>{title}</h1></div>
-        <div>
-          <p class="intro">{en ? 'A closed ticket can still need attention. I built a local application that gathers closed cases, identifies possible service gaps and brings the evidence to a human reviewer.' : 'Un ticket cerrado puede necesitar atención. Desarrollé una aplicación local que reúne casos cerrados, identifica posibles desvíos y acerca la evidencia a quien los revisa.'}</p>
-          <p class="qa-context">{en ? 'Try the review step below with three synthetic tickets. The public demo runs a simple phrase rule in your browser; it does not connect to WiseCX or run AI analysis.' : 'Prueba la etapa de revisión con tres tickets sintéticos. La demo pública ejecuta una regla simple de frases en tu navegador; no se conecta a WiseCX ni ejecuta análisis de IA.'}</p>
-        </div>
-      </div>
-      <nav class="qa-start surface" aria-label={en ? 'Try the demo' : 'Probar la demo'}>
-        <div><strong>{en ? 'Your task: check the evidence before confirming a flag.' : 'Tu tarea: revisar la evidencia antes de confirmar una alerta.'}</strong>
-          <ol><li>{en ? 'Choose a ticket' : 'Elige un ticket'}</li><li>{en ? 'Read the flagged message in context' : 'Lee el mensaje señalado en contexto'}</li><li>{en ? 'Save a decision with a reason' : 'Guarda una decisión con su motivo'}</li></ol>
-        </div>
-        <a class="action primary" href="#review-demo">{en ? 'Open review queue' : 'Abrir cola de revisión'} ↓</a>
-      </nav>
+    <main class="wrap case-page project-quality" id="main">
+      <a class="text-link case-back" href={home + '#proyectos'}>{en ? 'Selected projects' : 'Proyectos seleccionados'}</a>
+      <div class="case-hero"><div>
+        <h1 class="display">{title}</h1>
+        <p>{en ? 'Review a closed ticket and decide whether it needs follow-up.' : 'Revisa un ticket cerrado y decide si necesita seguimiento.'}</p>
+        <p class="qa-context">{en ? 'Synthetic tickets. A rule in your browser flags phrases that suggest repeat contact.' : 'Tickets sintéticos. Una regla en tu navegador marca frases de contacto reiterado.'}</p>
+      </div><div class="case-scene"><Swarm {lang} live="once" /></div></div>
       <p data-error role="alert" hidden></p>
       <button class="action secondary" type="button" data-retry-sample hidden>{en ? 'Retry loading the example' : 'Volver a cargar el ejemplo'}</button>
       <noscript><p>{en ? 'Enable JavaScript to open the review queue.' : 'Activa JavaScript para abrir la cola de revisión.'}</p></noscript>
       <div class="qa-workbench" id="review-demo" data-workbench hidden>
-        <section class="surface qa-queue" aria-labelledby="queue-heading">
-          <h2 id="queue-heading">{en ? 'Review queue' : 'Cola de revisión'}</h2>
-          <p data-summary></p>
+        <section class="qa-queue" aria-labelledby="queue-heading">
+          <div class="qa-index-bar">
+          <h2 id="queue-heading">{en ? 'Case inbox' : 'Bandeja de casos'}</h2>
+          <label class="qa-filter">{en ? 'Filter tickets' : 'Filtrar tickets'}
+            <select data-filter>
+              <option value="all">{en ? 'All tickets' : 'Todos'}</option>
+              <option value="open">{en ? 'Open alerts' : 'Alertas pendientes'}</option>
+              <option value="reviewed">{en ? 'Reviewed' : 'Revisados'}</option>
+              <option value="clear">{en ? 'No alert' : 'Sin alerta'}</option>
+            </select>
+          </label>
+          <button class="action secondary" type="button" data-reset-review aria-label={en ? 'Reset demo' : 'Reiniciar demo'}>{en ? 'Reset' : 'Reiniciar'}</button>
+          </div>
+          <p data-queue-empty role="status" hidden>{en ? 'No tickets match this filter.' : 'Ningún ticket coincide con el filtro.'}</p>
           <ul data-queue></ul>
+          <p class="qa-context" data-summary></p>
+          <p data-decision-feedback class="qa-feedback" role="status"></p>
         </section>
-        <section class="surface qa-ticket" aria-labelledby="ticket-heading">
-          <h2 id="ticket-heading" tabindex="-1"></h2>
+        <div data-ticket-parking hidden><section class="qa-ticket" id="qa-ticket" aria-labelledby="ticket-heading" hidden>
+          <header class="qa-file-head"><h3 id="ticket-heading" tabindex="-1"></h3><p data-review-stamp hidden></p></header>
           <p data-rule></p>
-          <button class="action secondary" data-evidence type="button">{en ? 'Go to flagged message' : 'Ir al mensaje señalado'}</button>
-          <ol data-messages class="quality-conversation"></ol>
+          <figure class="qa-exhibit" data-exhibit hidden>
+            <figcaption>{en ? 'Flagged evidence' : 'Evidencia señalada'}</figcaption>
+            <blockquote data-excerpt></blockquote>
+            <button class="text-link" data-evidence type="button">{en ? 'Locate in the record' : 'Ubicar en el registro'} ↓</button>
+          </figure>
+          <details class="qa-thread" data-thread><summary>{en ? 'Read the full conversation' : 'Leer la conversación completa'}</summary><ol data-messages class="quality-conversation"></ol></details>
           <form data-decision-form>
             <label for="decision">{en ? 'Decision' : 'Decisión'}</label>
             <select id="decision" name="decision" required>
@@ -68,25 +78,24 @@ const title = en ? 'WiseCX quality audit' : 'Auditoría de calidad WiseCX';
             <textarea id="reason" name="reason" rows="3" maxlength="400" required></textarea>
             <button class="action primary" type="submit">{en ? 'Save decision' : 'Guardar decisión'}</button>
           </form>
-          <p data-decision-feedback role="status"></p>
           <div data-history>
             <h3>{en ? 'Decision history' : 'Historial de decisiones'}</h3>
             <ol data-entries></ol>
           </div>
-        </section>
+        </section></div>
       </div>
-      <section class="surface qa-real-flow" aria-labelledby="real-flow-heading">
-        <p class="eyebrow">{en ? 'Behind the project · verified in source code' : 'Detrás del proyecto · verificado en el código fuente'}</p>
+      <section class="qa-real-flow" aria-labelledby="real-flow-heading">
         <h2 id="real-flow-heading">{en ? 'From closed case to reviewable evidence' : 'Del caso cerrado a la evidencia revisable'}</h2>
+        <p>{en ? 'I automated ticket collection and built a review queue with our own tools. This gave the quality team a way to audit conversations without purchasing the provider’s separate quality module.' : 'Automaticé la recolección de tickets y armé una cola de revisión con herramientas propias. Así el equipo de calidad pudo auditar conversaciones sin contratar el módulo adicional del proveedor.'}</p>
         <ol class="qa-flow">
           <li><strong>{en ? 'Collect' : 'Reunir'}</strong><p>{en ? 'Playwright collects closed or resolved tickets for the selected period. A local SQLite database keeps records and prevents duplicates.' : 'Playwright reúne tickets cerrados o resueltos del período seleccionado. Una base local SQLite conserva los registros y evita duplicados.'}</p></li>
-          <li><strong>{en ? 'Check context' : 'Evaluar el contexto'}</strong><p>{en ? 'Rules examine the conversation, activity timeline and summary for possible process gaps or transfers without human follow-up. An official WiseCX summary is used when available, with a local fallback.' : 'Las reglas examinan conversación, actividades y resumen para buscar posibles fallas de proceso o derivaciones sin respuesta humana. Se utiliza el resumen oficial de WiseCX cuando está disponible, con respaldo local.'}</p></li>
+          <li><strong>{en ? 'Check context' : 'Evaluar el contexto'}</strong><p>{en ? 'Rules examine the conversation, activity timeline and summary for possible process gaps or transfers without human follow-up. An official platform summary is used when available, with a local fallback.' : 'Las reglas examinan conversación, actividades y resumen para buscar posibles fallas de proceso o derivaciones sin respuesta humana. Se utiliza el resumen oficial de la plataforma cuando está disponible, con respaldo local.'}</p></li>
           <li><strong>{en ? 'Review' : 'Revisar'}</strong><p>{en ? 'Candidates appear in a review queue with supporting evidence, a suggested action and ticket screenshots. The reviewer can update the follow-up status; other tickets remain available separately.' : 'Los candidatos aparecen en una cola con evidencia, acción sugerida y capturas del ticket. El analista puede actualizar el estado de seguimiento; el resto de los tickets permanece disponible por separado.'}</p></li>
         </ol>
         <p class="qa-context">{en ? 'A design safeguard: a generic “no resolution” summary is insufficient on its own. The rules also consider human replies, explicit resolution and customer inactivity. A flag is a candidate for review, not a measured error rate or a final verdict.' : 'Una precaución de diseño: un resumen genérico de “sin resolución” no basta por sí solo. Las reglas también consideran respuestas humanas, resolución explícita e inactividad del cliente. Una alerta es un candidato a revisión, no una tasa de errores medida ni un veredicto final.'}</p>
         <details class="qa-boundary"><summary>{en ? 'What does this demo demonstrate?' : '¿Qué demuestra esta demo?'}</summary><p>{en ? 'Only the review interaction: a deterministic rule flags a repeat-contact phrase, highlights the matching message and records your decision in this tab. One synthetic case quotes that phrase in a training question so you can investigate a false positive. The production collector, summaries, screenshots and broader rule set are described above, not executed here. No production results or accuracy claims are presented.' : 'Solo la interacción de revisión: una regla determinista señala una frase de contacto reiterado, resalta el mensaje y registra tu decisión en esta pestaña. Un caso sintético cita esa frase en una consulta de capacitación para que investigues un falso positivo. La recolección, los resúmenes, las capturas y las reglas más amplias del sistema se describen arriba; aquí no se ejecutan. No se presentan resultados operativos ni afirmaciones de precisión.'}</p></details>
       </section>
-      <details class="surface qa-import">
+      <details class="qa-import">
         <summary>{en ? 'Try another fictional batch (optional)' : 'Probar otro lote ficticio (opcional)'}</summary>
         <p id="batch-help">{en ? 'Use fictional tickets only. Files and decisions stay in this browser tab.' : 'Usa solo tickets ficticios. Los archivos y las decisiones quedan en esta pestaña.'}</p>
         <div class="work-actions">
@@ -98,49 +107,78 @@ const title = en ? 'WiseCX quality audit' : 'Auditoría de calidad WiseCX';
         <p data-feedback role="status"></p>
         <p data-import-error role="alert" hidden></p>
       </details>
-      <a class="text-link" href={home + '#contacto'}>{en ? 'Contact Lucas' : 'Contactar a Lucas'} →</a>
+      <p>{en ? 'To score one interaction criterion by criterion, try the separate ' : 'Para evaluar una sola interacción criterio por criterio, prueba la demo de '}<a class="text-link" href={en ? '/en/projects/call-audit' : '/proyectos/auditoria-llamadas'}>{en ? 'call quality audit' : 'auditoría de llamadas'}</a></p>
+      <a class="text-link" href={home + '#contacto'}>{en ? 'Contact Lucas' : 'Contactar a Lucas'}</a>
     </main>
     <script>
+      import '../scripts/scenes.js';
       import '../scripts/quality-review.js';
     </script>
   </body>
 </html>
 
 <style>
-  .qa-import, .qa-ticket, .qa-queue, .qa-real-flow, .qa-start { padding: clamp(1rem, 3vw, 2rem); }
-  .qa-import, .qa-real-flow { margin-block: 1.5rem; }
-  .qa-start { display: flex; gap: 1.5rem; justify-content: space-between; align-items: center; margin-block: 1.5rem; }
-  .qa-start ol { display: flex; flex-wrap: wrap; gap: .4rem 1.75rem; padding-inline-start: 1.2rem; margin-block: .75rem 0; color: var(--muted); font-size: .9rem; }
-  .qa-start .action { flex-shrink: 0; }
-  #review-demo { scroll-margin-top: 6rem; }
-  .qa-real-flow h2 { font: 700 clamp(1.4rem, 3vw, 2rem)/1.2 var(--font-display); }
-  .qa-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; padding-inline-start: 1.25rem; margin-block: 1.5rem; }
-  .qa-flow li::marker { color: var(--accent); font-weight: 700; }
-  .qa-flow p, .qa-boundary p { color: var(--muted); margin-top: .5rem; font-size: .95rem; }
-  .qa-boundary { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
-  .qa-boundary summary { cursor: pointer; font-weight: 650; }
-  .qa-workbench h2, .qa-import h2 { font: 700 1.35rem/1.2 var(--font-display); margin-block-end: 0.5rem; }
-  .qa-ticket [data-messages] { display: grid; gap: 0.5rem; }
-  .qa-import label, .qa-ticket label { display: block; margin-block-start: 0.8rem; font-weight: 650; }
-  .qa-import p { margin-block: 0.5rem; }
-  .qa-import input { margin-block: 0.4rem; max-width: 100%; }
-  .qa-import summary { cursor: pointer; font-weight: 700; }
-  .qa-context { color: var(--muted); font-size: .9rem; margin-top: .75rem; }
-  .qa-workbench:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; margin-block: 1.5rem; align-items: start; }
-  .qa-queue ul, .qa-ticket ol { padding-inline-start: 0; list-style: none; }
-  .qa-ticket ol { margin-block: 1rem; }
-  .qa-ticket form:not([hidden]) { display: grid; gap: 0.5rem; }
-  .qa-ticket :is(select, textarea) { padding: 0.65rem; border: 1px solid currentColor; border-radius: 0.5rem; color: inherit; background: var(--surface); font: inherit; }
-  .qa-queue :global(.qa-select) { display: grid; justify-items: start; text-align: start; width: 100%; margin-block: 0.5rem; white-space: normal; overflow-wrap: anywhere; }
-  .qa-queue :global(.qa-select[aria-pressed="true"]) { border-color: var(--accent); background: var(--inset); }
-  .qa-queue :global(.qa-select small) { color: var(--accent); }
-  .qa-ticket :global(li) { overflow-wrap: anywhere; white-space: pre-wrap; }
-  .qa-ticket :global([data-messages] li:focus) { outline: 2px solid var(--accent); outline-offset: 2px; scroll-margin-block: 5rem 1rem; }
-  .qa-ticket :global([data-messages] li[data-flagged]) { border-inline-start: 3px solid var(--accent); }
-  .qa-ticket :global([data-messages] [data-message-flag]) { display: block; color: var(--accent); }
-  #ticket-heading { scroll-margin-top: 5rem; }
-  [data-retry-sample][hidden] { display: none; }
-  .qa-ticket :global([data-entries] li) { padding-block: 0.6rem; border-block-start: 1px solid var(--line); }
-  .qa-ticket form button { justify-self: start; }
-  @media (max-width: 720px) { .qa-workbench:not([hidden]), .qa-flow { grid-template-columns: minmax(0, 1fr); } .qa-start { align-items: start; flex-direction: column; } .qa-start ol { display: grid; } }
+  .project-quality { padding-block:clamp(16px,3vw,34px); }
+  .quality-intro { margin:.35rem 0 1rem; }
+  .quality-intro h1 { font:700 clamp(1.95rem,4vw,3.1rem)/1.06 var(--font-display); }
+  .quality-intro p { margin-top:.35rem; }
+  .qa-context,[data-rule] { color:var(--muted); font-size:.88rem; }
+  .qa-workbench { border-radius:.9rem; overflow:clip; color:var(--ink); background:var(--surface); }
+  .qa-workbench [hidden] { display:none!important; }
+  .qa-queue { padding:clamp(14px,3.2vw,36px); }
+  .qa-index-bar { display:flex; flex-wrap:wrap; gap:.55rem 1rem; align-items:end; margin-bottom:1rem; }
+  .qa-index-bar h2 { font:700 clamp(1.7rem,3.8vw,2.7rem)/1.1 var(--font-display); margin-inline-end:auto; }
+  .qa-filter { display:grid; gap:.25rem; font-size:.86rem; }
+  .qa-filter select,.qa-ticket :is(select,textarea) { width:fit-content; max-width:100%; min-width:0; background:var(--inset); color:var(--ink); border:1px solid var(--line); border-radius:2px; padding:.45rem .55rem; }
+  .qa-queue ul { list-style:none; border-block-start:1px solid var(--line); padding-inline:0; }
+  .qa-queue :global(.qa-row) { border-block-end:1px solid var(--line); }
+  .qa-queue :global(.qa-select) { appearance:none; margin:0; width:100%; min-height:46px; border-radius:0; border:0; display:grid; grid-template-columns:minmax(3.1rem,auto) minmax(0,1fr) auto 1rem; gap:.25rem .7rem; align-items:center; justify-items:start; padding:.65rem .4rem; text-align:start; background:transparent; color:var(--ink); overflow-wrap:anywhere; }
+  .qa-queue :global(.qa-select:hover), .qa-queue :global(.qa-select[aria-expanded="true"]) { background:var(--inset); }
+  .qa-queue :global(.qa-select:focus-visible) { outline:2px solid var(--accent); outline-offset:-2px; }
+  .qa-queue :global(.qa-ref) { font:700 .76rem ui-monospace,monospace; color:var(--accent); }
+  .qa-queue :global(.qa-select small) { color:var(--accent); font-weight:500; }
+  .qa-queue :global(.qa-disclosure) { justify-self:end; color:var(--muted); }
+  .qa-queue [data-summary],.qa-feedback:not(:empty) { margin-top:.65rem; }
+  .qa-feedback { color:var(--accent); }
+  .qa-ticket { padding:clamp(10px,2vw,22px) .75rem clamp(15px,2.5vw,27px) 4.2rem; }
+  .qa-file-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.35rem 1rem; margin-bottom:.2rem; }
+  .qa-file-head h3 { font:700 clamp(1rem,2.5vw,1.35rem)/1.15 var(--font-display); }
+  [data-review-stamp] { color:var(--muted); font-size:.8rem; }
+  [data-review-stamp][data-decided] { color:var(--accent); }
+  .qa-exhibit { margin-block:.8rem; }
+  .qa-exhibit figcaption { font:700 .75rem ui-monospace,monospace; color:var(--accent);  }
+  .qa-exhibit blockquote { font:750 clamp(1.3rem,2.6vw,2rem)/1.2 var(--font-display); margin:.5rem 0; padding:1rem 1.3rem; width:fit-content; max-width:100%; background:var(--hot); color:var(--hot-ink); border-radius:1.4rem 1.4rem 1.4rem .2rem; overflow-wrap:anywhere; }
+  .qa-exhibit button { min-height:35px; padding-inline:0; }
+  .qa-thread { border-block-start:1px solid var(--line); padding-block:.7rem; }
+  .qa-ticket ol { margin-block:.55rem; }
+  .qa-ticket :global([data-messages] li) { border-radius:0; background:transparent; border-bottom:1px solid var(--line); padding:.55rem 0 .55rem .7rem; overflow-wrap:anywhere; white-space:pre-wrap; }
+  .qa-ticket :global([data-messages] li strong) { font:700 .8rem ui-monospace,monospace; }
+  .qa-ticket :global([data-messages] li[data-flagged]) { border-inline-start:1px solid var(--accent); }
+  .qa-ticket :global([data-message-flag]) { display:block; color:var(--accent); }
+  .qa-ticket :global([data-messages] li:focus) { outline:2px solid var(--accent); outline-offset:-1px; scroll-margin-top:5.5rem; }
+  .qa-ticket form:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) auto; gap:.35rem .65rem; align-items:center; border-top:1px solid var(--line); padding-top:.8rem; }
+  .qa-ticket form label { font-size:.85rem; font-weight:700; }
+  .qa-ticket form textarea { width:100%; grid-column:2; grid-row:2; min-height:2.85rem; }
+  .qa-ticket form select { grid-column:1; grid-row:2; max-width:100%; }
+  .qa-ticket form button { grid-column:3; grid-row:2; justify-self:start; }
+  .qa-ticket [data-history] { margin-top:.65rem; }
+  .qa-ticket :global([data-entries] li) { overflow-wrap:anywhere; border-top:1px solid var(--line); padding-block:.55rem; }
+  .qa-real-flow,.qa-import { width:min(100%,54rem); margin:1.5rem auto; border-top:1px solid var(--line); padding-top:.85rem; }
+  .qa-real-flow h2 { font:700 1.3rem/1.2 var(--font-display); margin-bottom:.45rem; }
+  .qa-flow { list-style:decimal; padding-inline-start:1.35rem; margin-block:.75rem; }
+  .qa-flow li { margin-bottom:.55rem; }
+  .qa-boundary,.qa-import label { display:block; margin-top:.7rem; }
+  summary { cursor:pointer; font-weight:650; }
+  .qa-import p { margin-block:.45rem; }
+  .qa-import input { max-width:100%; margin-top:.3rem; }
+  .qa-workbench button.secondary { background:none; color:var(--ink); border-color:var(--line); }
+  @media (max-width:650px) {
+    .qa-index-bar h2 { flex-basis:100%; }
+    .qa-queue :global(.qa-select) { grid-template-columns:2.6rem minmax(0,1fr) 1rem; }
+    .qa-queue :global(.qa-select small) { grid-column:2; grid-row:2; }
+    .qa-queue :global(.qa-disclosure) { grid-column:3; grid-row:1; }
+    .qa-ticket { padding-inline:.5rem; }
+    .qa-ticket form:not([hidden]) { grid-template-columns:minmax(0,1fr); }
+    .qa-ticket form :is(textarea,select,button) { grid-row:auto; grid-column:auto; }
+  }
 </style>

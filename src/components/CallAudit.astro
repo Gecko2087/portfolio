@@ -1,0 +1,93 @@
+---
+import TechnicalCase from './TechnicalCase.astro';
+import PixelPhone from './scenes/PixelPhone.astro';
+import { lines, criteria, levels } from '../data/call-demo.js';
+const { lang } = Astro.props;
+const en = lang === 'en';
+const conversations = en ? '/en/projects/quality-review' : '/proyectos/revision-calidad';
+---
+<TechnicalCase {lang} world="phone"
+  title={en ? 'Call quality audit' : 'Auditoría de llamadas'}
+  description={en ? 'The suggested score is 8 out of 8. Read the whole call before you sign it.' : 'La calificación sugerida es 8 de 8. Lee la llamada completa antes de firmarla.'}
+  category={en ? 'Fictional call, no audio' : 'Llamada ficticia, sin audio'}
+  esPath="/proyectos/auditoria-llamadas" enPath="/en/projects/call-audit">
+  <PixelPhone slot="scene" {lang} live="play" />
+  <form id="call-review" class="call" novalidate>
+    <section class="talk" aria-labelledby="call-transcript">
+      <h2 id="call-transcript">{en ? 'The call' : 'La llamada'}</h2>
+      <button type="button" class="action primary" id="call-play" hidden data-stop={en ? 'Stop' : 'Detener'}>{en ? 'Play the call, no sound' : 'Reproducir la llamada, sin sonido'}</button>
+      <p class="hint">{en ? 'Click a line to add it to your reason.' : 'Haz clic en una frase para sumarla a tu motivo.'}</p>
+      <ol role="list">{lines.map((item, index) => <li class:list={['turn', item.who]} id={'line-' + index}>
+        <time>{item.time}</time>
+        <button type="button" data-line={index}><b>{item.name[lang]}</b><span class="said">{item.text[lang]}</span></button>
+      </li>)}</ol>
+    </section>
+    <section class="score" aria-labelledby="call-rubric">
+      <div class="score-head"><h2 id="call-rubric">{en ? 'Your assessment' : 'Tu evaluación'}</h2><output id="call-score" aria-live="polite">8 / 8</output></div>
+      {criteria.map((item, index) => <fieldset data-criterion={index}>
+        <legend>{item.name[lang]}</legend>
+        <p>{item.rule[lang]} <a href={'#line-' + item.cites} data-cite={item.cites}>{en ? 'Quote at' : 'Cita en'} {lines[item.cites].time}</a></p>
+        <div class="levels">{levels[lang].map((level, value) => <label><input type="radio" name={'rating' + index} value={value} checked={value === 2} /><span>{level}</span></label>)}</div>
+      </fieldset>)}
+      <label class="reason" for="call-reason">{en ? 'Reason for your changes' : 'Motivo de tus cambios'}</label>
+      <textarea id="call-reason" maxlength="400" rows="3" aria-describedby="call-feedback"></textarea>
+      <div class="call-actions">
+        <button class="action primary" type="submit">{en ? 'Confirm the assessment' : 'Confirmar la evaluación'}</button>
+        <button class="action secondary" type="reset">{en ? 'Start again' : 'Empezar de nuevo'}</button>
+      </div>
+      <p id="call-feedback" role="status"></p>
+      <div id="call-history-box" hidden><h3>{en ? 'History' : 'Historial'}</h3><ol id="call-history" role="list"></ol></div>
+    </section>
+  </form>
+  <section class="case-notes">
+    <h2>{en ? 'What I built at work' : 'Qué construí en el trabajo'}</h2>
+    <p>{en ? 'In an operations intranet, I worked on showing each assessment next to its transcript, evidence and final note. Each imported analysis kept a reference to the source call and waited for a person to review it. The audio stayed in the source system.' : 'En una intranet de operaciones trabajé para mostrar cada evaluación junto a su transcripción, la evidencia y la observación final. Cada análisis importado conservaba la referencia a la llamada y quedaba a la espera de una revisión humana. El audio permanecía en el sistema de origen.'}</p>
+    <p>{en ? 'This page is a new recreation. The suggested score is written into the example. No AI model runs here and nothing you type leaves the browser.' : 'Esta página es una recreación nueva. La calificación sugerida está escrita en el ejemplo: aquí no corre ningún modelo de IA y lo que escribes no sale del navegador.'}</p>
+    <a class="text-link" href={conversations}>{en ? 'See how I look for problems across many tickets' : 'Mira cómo busco desvíos entre muchos tickets'}</a>
+  </section>
+  <script>import '../scripts/call-audit.js';</script>
+</TechnicalCase>
+<style>
+  .call { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:clamp(1.8rem,5vw,4.5rem); align-items:start; }
+  h2 { font:900 2rem/1.2 var(--font-display); }
+  .hint { margin-top:.6rem; } #call-play { margin-top:.7rem; }
+  .talk ol { margin-top:1.1rem; display:grid; gap:.35rem; }
+  .turn { display:grid; grid-template-columns:3.2rem minmax(0,1fr); align-items:start; scroll-margin-block:7rem; }
+  time { padding-top:.72rem; color:var(--muted); font-size:.88rem; font-variant-numeric:tabular-nums; }
+  .turn button { text-align:left; width:fit-content; max-width:100%; padding:.6rem .85rem; border-radius:0; background:var(--surface); border:3px solid transparent; }
+  .turn.caller button { margin-left:clamp(.8rem,4vw,3.5rem); background:none; border-color:var(--line); }
+  .turn button:hover { border-color:var(--accent); }
+  .turn b { display:block; font-size:.86rem; font-weight:600; color:var(--muted); }
+  .said { line-height:1.5; box-decoration-break:clone; -webkit-box-decoration-break:clone; background:linear-gradient(var(--hot),var(--hot)) no-repeat 0 50%/0 100%; border-radius:.15rem; }
+  .turn[data-marked] .said { background-size:100% 100%; color:var(--hot-ink); box-shadow:0 0 0 .18rem var(--hot); }
+  .turn[data-now] button { border-color:var(--ink); translate:.5rem 0; }
+  .score { position:sticky; top:5.2rem; }
+  .score-head { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; }
+  output { font:900 clamp(2.6rem,5vw,4rem)/1 var(--font-display); font-variant-numeric:tabular-nums; }
+  fieldset { padding-block:.75rem; min-width:0; }
+  fieldset + fieldset { border-top:1px solid var(--line); }
+  legend { float:left; width:100%; font-weight:700; font-size:1.06rem; }
+  fieldset p { clear:both; color:var(--muted); font-size:.95rem; }
+  fieldset a { color:var(--accent); text-decoration:underline; text-underline-offset:3px; white-space:nowrap; display:inline-block; padding-block:.15rem; }
+  .levels { display:flex; margin-top:.4rem; border:3px solid var(--ink); border-radius:0; overflow:clip; width:fit-content; max-width:100%; }
+  .levels label { position:relative; cursor:pointer; }
+  .levels label + label { border-left:3px solid var(--line); }
+  .levels input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+  .levels span { display:block; padding:.6rem 1rem; font-size:.94rem; font-weight:600; }
+  .levels input:checked + span { background:var(--ink); color:var(--bg); }
+  .levels input:focus-visible + span { outline:2px solid var(--focus); outline-offset:-4px; }
+  .levels input:checked:focus-visible + span { outline-color:var(--bg); }
+  .reason { display:block; margin-top:.8rem; font-weight:700; }
+  textarea { width:100%; margin-top:.35rem; padding:.7rem; font:inherit; color:inherit; background:var(--inset); border:3px solid var(--ink); border-radius:0; }
+  .call-actions .action,#call-play { border-radius:0; }
+  .call-actions { display:flex; flex-wrap:wrap; gap:.7rem; margin-top:.8rem; }
+  #call-feedback { margin-top:.8rem; font-weight:600; min-height:3.2rem; line-height:1.5; }
+  h3 { font-weight:700; margin-top:.6rem; }
+  #call-history :global(li) { padding-block:.5rem; border-top:1px solid var(--line); color:var(--muted); overflow-wrap:anywhere; }
+  .case-notes { margin-top:3.5rem; max-width:66ch; }
+  .case-notes p { margin-top:.7rem; color:var(--muted); }
+  .case-notes .text-link { padding-inline:0; }
+  @media (max-width:860px) { .call { grid-template-columns:minmax(0,1fr); } .score { position:static; } .turn { scroll-margin-block:9rem; } }
+  @media (max-width:360px) { .levels span { padding-inline:.6rem; } }
+  @media (prefers-reduced-motion:no-preference) { .turn button { transition:translate .2s,border-color .2s; } .said { transition:background-size .45s cubic-bezier(.4,.1,.2,1); } }
+</style>

@@ -1,0 +1,20 @@
+---
+// Conversation audit: hundreds of closed chats, a few worth a person's time.
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const bubbles = Array.from({ length: 176 }, (_, i) => {
+  const col = i % 16, row = Math.floor(i / 16);
+  return { x: 28 + col * 50 + rnd() * 16, y: 26 + row * 54 + rnd() * 16, s: .62 + rnd() * .5, flip: rnd() > .5, n: 1 + Math.floor(rnd() * 3), d: Math.round(Math.hypot(col - 8, row - 5) * 10) };
+});
+const flagged = new Set([52, 90, 123]);
+const quotes = Astro.props.lang === 'en' ? ['third time I ask', 'nobody called me', 'still not working'] : ['ya es la tercera vez', 'nadie me llamó', 'sigue sin andar'];
+const picks = [...flagged];
+---
+<svg class="scn swarm" data-live={Astro.props.live} viewBox="0 0 800 600" aria-hidden="true" focusable="false">
+  {bubbles.map((b, i) => !flagged.has(i) && <g transform={`translate(${b.x} ${b.y}) scale(${b.flip ? -b.s : b.s} ${b.s})`}><g class="chat" data-d={b.d}>
+    <path d="M-20-14h40a8 8 0 0 1 8 8V6a8 8 0 0 1-8 8H-8l-12 10V14a8 8 0 0 1-8-8V-6a8 8 0 0 1 8-8z" /><path class="ink" d={['M-17 0h34', 'M-17-5h34M-17 5h20', 'M-17-5h26M-17 5h34'][b.n - 1]} />
+  </g></g>)}
+  {picks.map((id, i) => <g transform={`translate(${[215, 545, 300][i]} ${[165, 300, 455][i]})`}><g class="pick" data-d={i * 22}>
+    <path d="M-150-44h300a26 26 0 0 1 26 26V20a26 26 0 0 1-26 26h-210l-46 40V46h-44a26 26 0 0 1-26-26V-18a26 26 0 0 1 26-26z" /><text y="12">{quotes[i]}</text>
+  </g></g>)}
+</svg>

@@ -1,9 +1,16 @@
 ---
 const { intro, form } = Astro.props;
 ---
-<section id="contacto" class="wrap section-space">
-  <div class="contact-panel surface" data-reveal>
+<section id="contacto">
+  <div class="wrap contact-panel">
     <Fragment set:html={intro} />
     <Fragment set:html={form} />
   </div>
 </section>
+<style is:global>
+  #contacto { position:relative; background:var(--inset); scroll-margin-top:4rem; --surface:var(--bg); }
+  #contacto .contact-panel { padding-inline:0; }
+  #contacto h2 { font:640 clamp(2.4rem,5vw,4.8rem)/1 var(--font-display); letter-spacing:-.035em; }
+  #contacto :is(input,textarea) { border:1px solid var(--line); border-radius:.6rem; }
+  #contacto .contact-intents button[aria-pressed=true] { background:var(--ink); color:var(--bg); }
+</style>

@@ -11,10 +11,13 @@ li + li { margin-top: 4px; }
 .contacts { display: flex; flex-wrap: wrap; column-gap: 12px; row-gap: 1px; }
 .print-controls { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; }
 .print-controls button { padding: 8px 12px; border: 1px solid #bac9bf; border-radius: 6px; background: #f0f4ef; cursor: pointer; }
-@page { size: A4; margin: 14mm; }
+@page { size: A4; margin: 12mm 14mm; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
 @media print {
-  body { margin: 0; max-width: none; font-size: 11pt; padding: 0; line-height: 1.42; }
+  body { margin: 0; max-width: none; font-size: 10pt; padding: 0; line-height: 1.36; }
   .print-controls { display: none; }
-  h2 { margin-top: 16px; }
+  h2 { margin-top: 12px; }
   h2, h3 { break-after: avoid; }
 }

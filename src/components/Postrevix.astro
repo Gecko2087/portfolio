@@ -1,0 +1,54 @@
+---
+import TechnicalCase from './TechnicalCase.astro';
+import Shards from './scenes/Shards.astro';
+const { lang } = Astro.props;
+const en = lang === 'en';
+const description = en
+  ? 'Windows email diagnostics and recovery lab. Version 0.2.1 passed 23 automated tests and was exercised against synthetic data.'
+  : 'Laboratorio Windows de diagnóstico y recuperación de correo. La versión 0.2.1 pasó 23 pruebas automatizadas y se verificó con datos ficticios.';
+---
+<TechnicalCase {lang} world="shards" title="Postrevix" {description}
+  category={en ? 'Technical lab project' : 'Proyecto técnico de laboratorio'}
+  esPath="/proyectos/postrevix" enPath="/en/projects/postrevix">
+  <Shards slot="scene" {lang} live="state" />
+  <section class="mail-lab" aria-labelledby="mail-lab-title">
+    <h2 id="mail-lab-title">{en ? 'Verify a synthetic copy' : 'Verifica una copia ficticia'}</h2>
+    <p>{en ? 'Browser illustration using sample text. The original stays available in every scenario. The check uses SHA-256 and shows whether the copy can proceed.' : 'Recorrido de laboratorio en el navegador con texto ficticio. El original se conserva en cada escenario. La comprobación usa SHA-256 y muestra si la copia puede avanzar.'}</p>
+    <div class="mail-controls">
+      <label>{en ? 'Copy scenario' : 'Escenario de copia'}
+        <select id="mail-scenario">
+          <option value="complete">{en ? 'Complete copy' : 'Copia completa'}</option>
+          <option value="interrupted">{en ? 'Interrupted copy' : 'Copia interrumpida'}</option>
+          <option value="modified">{en ? 'Modified attachment' : 'Adjunto modificado'}</option>
+        </select>
+      </label>
+      <button class="action primary" type="button" id="mail-run">{en ? 'Run verification' : 'Ejecutar verificación'}</button>
+    </div>
+    <dl class="mail-trace">
+      <div><dt>{en ? 'Input · protected' : 'Origen · protegido'}</dt><dd>{en ? 'Fictional message and attachment' : 'Mensaje y adjunto ficticios'}</dd></div>
+      <div><dt>{en ? 'Output · isolated copy' : 'Destino · copia aislada'}</dt><dd id="mail-copy">—</dd></div>
+      <div><dt>SHA-256</dt><dd id="mail-hash">—</dd></div>
+    </dl>
+    <p class="mail-result" id="mail-result" role="status">{en ? 'Ready to verify.' : 'Listo para verificar.'}</p>
+  </section>
+  <section class="surface mail-scope" aria-labelledby="mail-scope-title">
+    <h2 id="mail-scope-title">{en ? 'Evidence and scope' : 'Evidencia y alcance'}</h2>
+    <p>{en ? 'The Windows lab verified SHA-256 fingerprints for attachments and files, checked exports and isolated a partial copy after an interruption. These checks used fictional data. A real mailbox pilot, reconstruction in Outlook and Outlook rules are pending validation.' : 'En el laboratorio Windows se verificaron huellas SHA-256 de adjuntos y archivos, se comprobaron exportaciones y se aisló una copia parcial ante una interrupción. Las pruebas fueron con datos ficticios. Quedan por validar el piloto con un buzón real, la reconstrucción en Outlook y sus reglas.'}</p>
+  </section>
+  <script>import '../scripts/postrevix-preview.js';</script>
+</TechnicalCase>
+<style>
+  .mail-lab { background:var(--surface); border-radius:.9rem; color:var(--ink); padding:clamp(12px,4vw,36px); }
+  .mail-lab h2,.mail-scope h2 { font:700 2rem/1.05 var(--font-display); margin-bottom:.6rem; }
+  .mail-controls { display:flex; flex-wrap:wrap; gap:.75rem; align-items:end; margin-block:1rem; }
+  .mail-controls label { display:grid; gap:.35rem; }
+  .mail-controls select { background:var(--inset); color:inherit; border:1px solid var(--line); border-radius:.45rem; padding:.6rem; }
+  .mail-trace { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; }
+  .mail-trace > div { padding:.8rem; border-radius:.45rem; background:var(--inset); }
+  .mail-trace dt { font-weight:700; margin-bottom:.4rem; }
+  .mail-trace dd { color:var(--muted); overflow-wrap:anywhere; }
+  #mail-hash { font: .83rem/1.5 ui-monospace,monospace; white-space:pre-line; }
+  .mail-result { margin-top:.85rem; padding:.7rem .8rem; border-radius:.45rem; background:var(--inset); }
+  .mail-scope { margin-top:1rem; padding:clamp(12px,4vw,30px); }
+  @media (max-width:650px) { .mail-trace { grid-template-columns:minmax(0,1fr); } }
+</style>

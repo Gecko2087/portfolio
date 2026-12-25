@@ -1,9 +1,13 @@
 ---
 import '../styles/site.css';
+import { traces } from '../data/traces.js';
 import { caseKeys, casePath, getCase } from '../data/cases';
 const { lang, project } = Astro.props;
 const en = lang === 'en';
 const data = getCase(lang, project);
+const [traceTitle, ...traceText] = traces[project][lang];
+const { tech, code } = traces[project];
+const layers = en ? ['Interface', 'API', project === 'taskapi' ? 'Test' : 'Database'] : ['Interfaz', 'API', project === 'taskapi' ? 'Prueba' : 'Base de datos'];
 const position = caseKeys.indexOf(project);
 const adjacent = [caseKeys[position - 1], caseKeys[position + 1]];
 const home = en ? '/en' : '/';
@@ -29,7 +33,7 @@ const title = data.title + ' · Lucas Nieto';
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline src="/theme-init.js"></script>
   </head>
-  <body>
+  <body class={`world-${project} mono`}>
     <a class="skip" href="#main">{en ? 'Skip to content' : 'Ir al contenido'}</a>
     <header class="site-header glass">
       <div class="wrap header-row case-header">
@@ -41,24 +45,31 @@ const title = data.title + ' · Lucas Nieto';
       </div>
     </header>
     <main class="wrap case-page" id="main">
-      <a class="text-link case-back" href={home + '#proyectos'}>← {en ? 'Selected projects' : 'Proyectos seleccionados'}</a>
+      <a class="text-link case-back" href={home + '#proyectos'}>{en ? 'Selected projects' : 'Proyectos seleccionados'}</a>
       <div class="case-grid">
         <div>
-          <p class="eyebrow">{data.title}</p>
-          <h1>{data.headline}</h1>
+          <h1 class="display">{data.title}</h1>
+          <p class="case-headline">{data.headline}</p>
           <p class="intro">{data.intro}</p>
           <div class="work-actions">
-            <a class="action primary" href={data.demo.startsWith('https:') ? data.demo : '/' + data.demo}>{project === 'taskapi' ? (en ? 'Open simulated lab' : 'Abrir laboratorio simulado') : (en ? 'Try the demo' : 'Probar la demo')} ↗</a>
-            <a class="action secondary" href={data.code}>{en ? 'View code' : 'Ver código'} ↗</a>
-            {data.backend && <a class="text-link" href={data.backend}>Backend ↗</a>}
+            <a class="action primary" href={data.demo.startsWith('https:') ? data.demo : '/' + data.demo}>{project === 'taskapi' ? (en ? 'Open simulated lab' : 'Abrir laboratorio simulado') : (en ? 'Try the demo' : 'Probar la demo')}</a>
+            <a class="action secondary" href={data.code}>{en ? 'View code' : 'Ver código'}</a>
+            {data.backend && <a class="text-link" href={data.backend}>Backend</a>}
           </div>
           <p class="contact-note mt-4">{data.mode}</p>
         </div>
         <figure class="case-capture surface">
           <img src={'/' + data.image.src} alt={data.image.alt} width={data.image.width} height={data.image.height} decoding="async" />
-          <figcaption>{en ? 'Public demo' : 'Demo pública'} · {data.title}</figcaption>
-        </figure>
+                  </figure>
       </div>
+      <section class="trace" aria-labelledby="trace-title">
+        <h2 id="trace-title">{traceTitle}</h2>
+        <ol role="list">{layers.map((layer, index) => <li>
+          <h3>{layer} <span>{tech[index]}</span></h3>
+          <p>{traceText[index]}</p>
+          <pre tabindex="0" aria-label={(en ? 'Code, ' : 'Código, ') + layer}><code>{code[index]}</code></pre>
+        </li>)}</ol>
+      </section>
       <div class="case-grid case-details">
         <section class="surface">
           <h2>{en ? 'Try this workflow' : 'Prueba este recorrido'}</h2>
@@ -74,11 +85,10 @@ const title = data.title + ' · Lucas Nieto';
           <a class="surface" rel={index ? 'next' : 'prev'} href={casePath(lang, key)}>
             <span>{index ? (en ? 'Next project' : 'Proyecto siguiente') : (en ? 'Previous project' : 'Proyecto anterior')}</span>
             <strong>{getCase(lang, key).title}</strong>
-            <span class="case-direction" aria-hidden="true">{index ? '→' : '←'}</span>
           </a>
         ))}
       </nav>
-      <a class="text-link" href={home + '#contacto'}>{en ? 'Contact Lucas' : 'Contactar a Lucas'} →</a>
+      <a class="text-link" href={home + '#contacto'}>{en ? 'Contact Lucas' : 'Contactar a Lucas'}</a>
     </main>
     <footer class="wrap footer"><p>© {new Date().getFullYear()} Lucas Nieto</p></footer>
     <script>
@@ -86,3 +96,14 @@ const title = data.title + ' · Lucas Nieto';
     </script>
   </body>
 </html>
+<style>
+  .trace { margin-block:clamp(2.5rem,6vw,5rem); }
+  .trace h2 { font:640 clamp(1.8rem,3.4vw,3rem)/1.05 var(--font-display); letter-spacing:-.03em; max-width:20ch; text-wrap:balance; }
+  .trace ol { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.12fr) minmax(0,1.12fr); gap:2rem clamp(1.4rem,3vw,2.6rem); margin-top:2rem; }
+  .trace li { display:grid; grid-template-rows:subgrid; grid-row:span 3; gap:.8rem; min-width:0; }
+  .trace h3 { font:640 1.35rem/1.2 var(--font-display); }
+  .trace h3 span { display:block; margin-top:.2rem; color:var(--muted); font:500 .95rem/1.4 var(--font-body,inherit); }
+  .trace p { max-width:46ch; }
+  .trace pre { background:var(--inset); border-radius:.7rem; padding:1rem 1.1rem; overflow-x:auto; font:.8rem/1.65 ui-monospace,"Cascadia Code",Consolas,monospace; }
+  @media (max-width:900px) { .trace ol { grid-template-columns:minmax(0,1fr); } .trace li { grid-row:auto; grid-template-rows:none; } }
+</style>
