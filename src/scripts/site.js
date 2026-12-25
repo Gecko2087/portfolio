@@ -1,13 +1,12 @@
 const root = document.documentElement;
 const en = root.lang === 'en';
 const themePreference = matchMedia('(prefers-color-scheme: light)');
-const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const themeButton = document.querySelector('#theme-toggle');
 const sectionLinks = [...document.querySelectorAll('.header-row nav a')];
 const progress = document.querySelector('.reading-progress');
 const topLink = document.querySelector('#back-to-top');
 let pendingScroll = false;
-const canAnimate = () => !motionPreference.matches;
+const canAnimate = () => root.dataset.motion === 'on';
 function updateThemeButton() {
   const isLight = (root.dataset.theme ?? (themePreference.matches ? 'light' : 'dark')) === 'light';
   themeButton.textContent = isLight ? '☾' : '☼';
@@ -24,15 +23,6 @@ themeButton.addEventListener('click', () => {
 themePreference.addEventListener('change', updateThemeButton);
 updateThemeButton();
 themeButton.hidden = false;
-
-function updateMotion() {
-  const paused = !canAnimate();
-  document.body.classList.toggle('motion-paused', paused);
-  root.classList.toggle('motion-paused', paused);
-}
-
-motionPreference.addEventListener('change', updateMotion);
-updateMotion();
 
 const sections = sectionLinks.map(link => document.querySelector(link.hash));
 function updateReading() {

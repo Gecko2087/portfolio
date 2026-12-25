@@ -323,5 +323,8 @@ export function createMachine(canvas, { calm, onReady }) {
   for (let x = FIRST; x <= LAST; x += GAP) sheets.push(addSheet(x));
   resize();
   onReady();
-  return { go, raise };
+  // The opening film ends close to the machine and pulls back.
+  const zoom = value => { camera.zoom = value; camera.updateProjectionMatrix(); render(); };
+  const pullBack = () => { const from = camera.zoom; gaze = [-.6, -.7]; return tween(1.5, k => { camera.zoom = from + (1 - from) * k; camera.updateProjectionMatrix(); head.position.y = 3.75 + Math.abs(Math.sin(k * Math.PI * 2)) * .3 * (1 - k); }, settleOut); };
+  return { go, raise, zoom, pullBack };
 }

@@ -72,11 +72,11 @@ const documents = en ? '/en/projects/employment-documents' : '/proyectos/documen
 <style>
   .intranet-panel { margin-bottom: clamp(24px, 5vw, 52px); padding: clamp(14px, 3vw, 32px); }
   .intranet-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 1rem; }
-  .intranet-header h2 { font: 700 clamp(1.4rem, 3vw, 2.1rem)/1.2 var(--font-display); margin-top: .35rem; }
+  .intranet-header h2 { font: 640 clamp(1.4rem, 3vw, 2.1rem)/1.2 var(--font-display); margin-top: .35rem; }
   .intranet-header > p { color: var(--muted); max-width: 40ch; }
   .intranet-window { display:grid; grid-template-columns:minmax(160px,.58fr) minmax(0,2fr); border:1px solid var(--line); border-radius:.55rem; }
   .intranet-window nav { background:var(--module-nav-bg,var(--inset)); color:var(--module-nav-ink,var(--ink)); display:grid; padding:.65rem; align-content:start; border-inline-end:1px solid var(--line); border-radius:.5rem 0 0 .5rem; }
-  .module-nav-label { padding:.5rem .65rem; opacity:.85; font-size:.82rem; font-weight:700; }
+  .module-nav-label { padding:.5rem .65rem; opacity:.85; font-size:.875rem; font-weight:700; }
   .module-link { min-height:44px; padding:.6rem .65rem; border-inline-start:2px solid transparent; font-weight:650; }
   .module-link:is([aria-current],:hover,:focus-visible) { background:var(--module-nav-active,var(--surface)); border-color:var(--module-nav-border,var(--accent)); }
   .module-link[aria-current] { text-decoration:underline; text-underline-offset:3px; }
@@ -85,7 +85,7 @@ const documents = en ? '/en/projects/employment-documents' : '/proyectos/documen
   .intranet-module + .intranet-module:not([hidden]) { margin-top: .9rem; }
   .intranet-module h3 { margin-block: .5rem .3rem; font: 700 clamp(1.25rem, 3vw, 1.65rem)/1.2 var(--font-display); }
   .intranet-module p:not(.module-role), .intranet-module li span { color: var(--muted); }
-  .module-role { border: 1px solid var(--line); border-radius: 4px; color: var(--accent); width: fit-content; padding: .15rem .45rem; font-size: .8rem; }
+  .module-role { border: 1px solid var(--line); border-radius: 4px; color: var(--accent); width: fit-content; padding: .15rem .45rem; font-size: .875rem; }
   .intranet-module ul { border-block-start:1px solid var(--line); margin-top:1rem; }
   .intranet-module li { padding:.8rem .1rem; border-bottom:1px solid var(--line); }
   .intranet-module li div span { display:block; font-size:.88rem; }
@@ -97,7 +97,7 @@ const documents = en ? '/en/projects/employment-documents' : '/proyectos/documen
     .intranet-window { grid-template-columns: minmax(0,1fr); }
     .intranet-window nav { grid-template-columns:repeat(2,minmax(0,1fr)); border-inline-end:0; border-bottom:1px solid var(--line); border-radius:.5rem .5rem 0 0; }
     .module-nav-label { grid-column:1 / -1; }
-    .module-link { font-size: .86rem; }
+    .module-link { font-size: .875rem; }
   }
   @media (max-width: 520px) {
     .shift-agenda li { grid-template-columns:auto minmax(0,1fr); }

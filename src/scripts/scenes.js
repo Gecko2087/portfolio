@@ -23,7 +23,7 @@ for (const scene of scenes) {
 }
 
 const replay = document.querySelector('[data-replay]');
-if (replay && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+if (replay && document.documentElement.dataset.motion === 'on') {
   replay.hidden = false;
   replay.addEventListener('click', () => play(document.querySelector('.scn')));
 }

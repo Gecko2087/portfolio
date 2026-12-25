@@ -89,6 +89,7 @@
   }
 }
 
+html[data-motion=on] { --motion: on; }
 html { scroll-behavior: smooth; scroll-padding-top: var(--header-offset); scrollbar-gutter: stable; }
 body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); }
 [hidden] { display: none !important; }
@@ -110,9 +111,11 @@ a { color: inherit; }
 .header-row nav a[aria-current] { color: var(--accent); text-decoration: underline; text-underline-offset: 6px; }
 .header-controls, .languages { @apply flex items-center gap-2; }
 .header-controls button, .languages a { @apply grid min-h-10 min-w-10 place-items-center rounded-lg; border: 1px solid var(--line); }
-#motion-toggle path { fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; } #motion-toggle .off,#motion-toggle[aria-pressed=true] .on { display:none; } #motion-toggle[aria-pressed=true] .off { display:inline; }
+#motion-toggle path { fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; } #motion-toggle { display:flex; justify-content:center; align-items:center; gap:.45rem; font-size:.875rem; font-weight:600; } #motion-toggle[hidden] { display:none; }
+#motion-toggle :is(.off,span),#motion-toggle[data-off=true] .on { display:none; } #motion-toggle[data-off=true] :is(.off,span) { display:inline; } #motion-toggle[data-off=true] { padding-inline:.7rem; }
+@media (max-width:760px) { #motion-toggle[data-off=true] span { display:none; } }
 .languages { @apply gap-0; }
-.languages a { @apply border-0 text-xs font-semibold; }
+.languages a { @apply border-0 text-sm font-semibold; }
 .languages a[aria-current] { background: var(--inset); color: var(--accent); }
 .reading-progress { position: absolute; inset: auto 0 0; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 
@@ -193,7 +196,7 @@ a { color: inherit; }
 .case-capture figcaption { padding: 12px 16px; color: var(--muted); font-size: 13px; }
 .case-details { align-items: stretch; margin-block: clamp(26px, 5vw, 60px) 14px; }
 .case-details section { padding: clamp(18px, 3vw, 34px); }
-.case-details h2 { font: 700 23px/1.2 var(--font-display); margin-bottom: 12px; }
+.case-details h2 { font: 640 23px/1.2 var(--font-display); margin-bottom: 12px; }
 .case-details :is(ol, p) { line-height: 1.65; color: var(--muted); }
 .case-details ol { list-style: decimal; padding-inline-start: 20px; }
 .case-details li + li { margin-top: 8px; }
@@ -242,7 +245,7 @@ html:has(.recruiter-hero) { scroll-behavior:auto; }
 .practice-icon { color: var(--accent); }
 .practice-item h3 { @apply font-display text-lg font-semibold; }
 .practice-item p { color: var(--muted); font-size: 13px; }
-.impact-grid dt { color: var(--muted); font-size: .85rem; }
+.impact-grid dt { color: var(--muted); font-size: .875rem; }
 .impact-grid dd { font: 700 clamp(1.15rem, 2.5vw, 1.75rem)/1.2 var(--font-display); margin-top: .25rem; }
 .contact-panel { @apply grid gap-8 md:grid-cols-[1fr_1.2fr]; padding-block: clamp(2.5rem, 6vw, 5rem); }
 .contact-intro h2 { margin-block: 14px; }
@@ -260,7 +263,7 @@ html:has(.recruiter-hero) { scroll-behavior:auto; }
 .contact-form label { color: var(--ink); }
 .contact-form legend { @apply mb-2; }
 .contact-form .honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.contact-status, .contact-note, .message-meta { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.contact-status, .contact-note, .message-meta { color: var(--muted); font-size: .9rem; line-height: 1.5; }
 .message-meta { @apply flex flex-wrap justify-between gap-2; }
 .footer { @apply py-10 text-center text-xs; color: var(--muted); border-top: 1px solid var(--line); }
 .back-to-top { @apply fixed right-4 bottom-4 z-10 rounded-lg px-3 py-2 text-sm; background: var(--surface); border: 1px solid var(--line); }
@@ -291,8 +294,7 @@ dialog::backdrop { background: #090d17c9; }
   .scene-caption { flex-wrap: wrap; gap: 5px 12px; min-height: 95px; }
   .scene-controls button { padding-inline: 7px; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-html:has(body.motion-paused) { scroll-behavior: auto; }
+html:not([data-motion=on]) { scroll-behavior: auto; }
 
 .scene-canvas { inset: -38px -10px -18px; }
 .scene-aura::after {
@@ -304,8 +306,8 @@ html:has(body.motion-paused) { scroll-behavior: auto; }
   transform: rotate(-16deg);
 }
 .scene-aura { filter: none; }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  body:not(.motion-paused) .scene-card {
+@media (hover: hover) and (pointer: fine) {
+  html[data-motion=on] body .scene-card {
     transform: rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
     transition: transform .35s ease, border-color .2s ease;
   }
@@ -359,14 +361,14 @@ html:has(body.motion-paused) { scroll-behavior: auto; }
 .secondary:is(:hover,:active), .scene-controls button:hover { background: var(--inset); border-color: var(--accent); }
 .action:active { outline: 1px solid currentColor; outline-offset: -4px; }
 
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .34s; }
-  html.motion-paused::view-transition-group(*),
-  html.motion-paused::view-transition-old(root),
-  html.motion-paused::view-transition-new(root) { animation-duration: .001ms; }
-  html:not(.motion-paused) .triage-result[data-state="after"] .triage-priority { animation: trace-change .36s ease-out; }
-  html:not(.motion-paused) .triage-result[data-state="after"] .triage-history { animation: trace-change .36s .11s ease-out; }
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .34s; }
+html:not([data-motion=on])::view-transition-group(*),
+html:not([data-motion=on])::view-transition-old(root),
+html:not([data-motion=on])::view-transition-new(root) { animation-duration: .001ms; }
+@container style(--motion:on) {
+  html[data-motion=on] .triage-result[data-state="after"] .triage-priority { animation: trace-change .36s ease-out; }
+  html[data-motion=on] .triage-result[data-state="after"] .triage-history { animation: trace-change .36s .11s ease-out; }
 }
 @keyframes trace-change {
   0% { background: var(--halo); transform: translateY(4px); }
@@ -375,18 +377,18 @@ html:has(body.motion-paused) { scroll-behavior: auto; }
 @media (hover: hover) and (pointer: fine) {
   .project-card:hover { border-color: var(--accent); box-shadow: 0 14px 40px -25px var(--shadow); }
 }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  html:not(.motion-paused) :is(.project-card, .work-image img, .link-arrow) { transition: transform .22s ease-out, border-color .18s, box-shadow .18s; }
-  html:not(.motion-paused) .site-header nav a {
+@media (hover: hover) and (pointer: fine) {
+  html[data-motion=on] :is(.project-card, .work-image img, .link-arrow) { transition: transform .22s ease-out, border-color .18s, box-shadow .18s; }
+  html[data-motion=on] .site-header nav a {
     background: linear-gradient(currentColor, currentColor) no-repeat left 78% / 0 2px;
     transition: background-size .18s ease-out, color .15s ease-out;
   }
-  html:not(.motion-paused) .site-header nav a:is(:hover, :focus-visible, [aria-current]) {
+  html[data-motion=on] .site-header nav a:is(:hover, :focus-visible, [aria-current]) {
     background-size: 100% 2px;
     text-decoration-line: none;
   }
-  html:not(.motion-paused) .project-card:is(:hover, :focus-within) .work-image img { transform: scale(1.025); }
-  html:not(.motion-paused) :is(a:hover, a:focus-visible) .link-arrow { transform: translateX(3px); }
+  html[data-motion=on] .project-card:is(:hover, :focus-within) .work-image img { transform: scale(1.025); }
+  html[data-motion=on] :is(a:hover, a:focus-visible) .link-arrow { transform: translateX(3px); }
 }
 
 .hero-copy { min-width: 0; }
@@ -405,21 +407,21 @@ html:has(body.motion-paused) { scroll-behavior: auto; }
   border: 1px solid var(--line);
   border-radius: .55rem;
   background: var(--inset);
-  font-size: .8rem;
+  font-size: .875rem;
   font-weight: 650;
   line-height: 1.25;
 }
 .brand-mark { width: 1.5rem; height: 1.5rem; object-fit: contain; flex: none; }
 .brand-mark:is([data-mark="betterauth"],[data-mark="prisma"],[data-mark="nextjs"],[data-mark="astro"]) { background: #fff; border-radius: 5px; padding: 2px; }
 .stack .brand-mark { width: 1.3rem; height: 1.3rem; }
-.project-card .stack > span { font-size: .78rem; padding: .32rem .52rem; }
+.project-card .stack > span { font-size: .875rem; padding: .32rem .52rem; }
 @keyframes decision-trace { 0% { transform: translateX(-110%); } 65%,100% { transform: translateX(340%); } }
 .scene-header { position: relative; overflow: hidden; }
 .scene-header::after { content: ''; position: absolute; inset: auto auto 0 0; height: 2px; width: 30%; background: linear-gradient(90deg, transparent, var(--accent)); pointer-events: none; }
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.motion-paused) .scene-header::after { animation: decision-trace 1.4s ease-out both; }
-  html:not(.motion-paused) .project-card .brand-mark { transition: transform .25s ease-out; }
-  html:not(.motion-paused) .project-card:is(:hover,:focus-within) .brand-mark { transform: translateY(-2px); }
+@container style(--motion:on) {
+  html[data-motion=on] .scene-header::after { animation: decision-trace 1.4s ease-out both; }
+  html[data-motion=on] .project-card .brand-mark { transition: transform .25s ease-out; }
+  html[data-motion=on] .project-card:is(:hover,:focus-within) .brand-mark { transform: translateY(-2px); }
 }
 
 .hero {
@@ -479,7 +481,7 @@ html:has(body.motion-paused) { scroll-behavior: auto; }
   min-height: 44px;
   margin-top: .45rem;
   color: var(--accent);
-  font-size: .8rem;
+  font-size: .875rem;
   text-decoration: underline;
   text-underline-offset: .25em;
 }
@@ -528,7 +530,7 @@ html:has(body.motion-paused) { scroll-behavior: auto; }
   &[data-motion-idle] .hero-field::before,
   &[data-motion-idle] .hero-field::after { animation-play-state: paused; }
 }
-@media (prefers-reduced-motion: no-preference) {
+@container style(--motion:on) {
   .capture-entered { animation: capture-arrival .8s cubic-bezier(.2,.75,.28,1) both; }
 }
 @media (forced-colors: active) {
@@ -537,19 +539,19 @@ html:has(body.motion-paused) { scroll-behavior: auto; }
 
 .case-navigation { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: .8rem; margin-block: 1.7rem .8rem; }
 .case-navigation a { display: grid; grid-template-columns: 1fr auto; gap: .2rem .7rem; padding: .85rem 1rem; }
-.case-navigation a > span:first-child { grid-column: 1 / -1; color: var(--muted); font-size: .75rem; }
+.case-navigation a > span:first-child { grid-column: 1 / -1; color: var(--muted); font-size: .875rem; }
 .case-navigation a strong { font-family: var(--font-display); }
 .case-direction { color: var(--accent); }
 .case-navigation a:is(:hover,:focus-visible), .scene-controls button:is(:hover,:focus-visible), .contact-intents button:is(:hover,:focus-visible) { border-color: var(--accent); color: var(--accent); }
 .contact-form :is(input,textarea):focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--halo); }
+html[data-motion=on] main { view-transition-name: portfolio-content; }
+html[data-motion=on]::view-transition-new(portfolio-content) { animation: portfolio-content-enter .36s ease-out both; }
+html[data-motion=on]::view-transition-old(portfolio-content) { animation-duration: .28s; }
 @keyframes portfolio-content-enter {
   from { opacity: .35; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  main { view-transition-name: portfolio-content; }
-  ::view-transition-new(portfolio-content) { animation: portfolio-content-enter .36s ease-out both; }
-  ::view-transition-old(portfolio-content) { animation-duration: .28s; }
+@container style(--motion:on) {
   .case-navigation a, .contact-form :is(input,textarea) { transition: border-color .2s, color .2s, box-shadow .2s; }
   .case-direction { transition: transform .22s ease-out; }
   .case-navigation a:is(:hover,:focus-visible)[rel=next] .case-direction { transform: translateX(4px); }

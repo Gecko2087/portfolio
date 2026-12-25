@@ -71,6 +71,6 @@ const { worked, billed, printed, terms } = billing;
   .invoice .secondary { background:none; color:var(--ink); border-color:var(--line); }
   .case-notes { margin-top:3rem; max-width:66ch; }
   .case-notes p { margin-top:.7rem; color:var(--muted); }
-  @media (max-width:520px) { .invoice { padding-inline:.8rem; } table { font-size:.84rem; } input { width:4.5rem; padding-inline:.25rem; } thead th { font-size:.74rem; } tbody :is(th,td) { padding-right:.25rem; } }
-  @media (prefers-reduced-motion:no-preference) { tbody :is(th,td) { transition:background-color .25s; } }
+  @media (max-width:520px) { .invoice { padding-inline:.8rem; } table { font-size:.875rem; } input { width:4.5rem; padding-inline:.25rem; } thead th { font-size:.875rem; } tbody :is(th,td) { padding-right:.25rem; } }
+  @container style(--motion:on) { tbody :is(th,td) { transition:background-color .25s; } }
 </style>

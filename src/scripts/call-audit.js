@@ -1,4 +1,4 @@
-import { lines, criteria, flawed } from '../data/call-demo.js';
+import { lines, criteria, flawed, levels } from '../data/call-demo.js';
 
 const lang = document.documentElement.lang === 'en' ? 'en' : 'es';
 const en = lang === 'en';
@@ -9,14 +9,14 @@ const feedback = form.querySelector('#call-feedback');
 const historyBox = form.querySelector('#call-history-box');
 const history = form.querySelector('#call-history');
 const turns = [...form.querySelectorAll('.turn')];
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = () => document.documentElement.dataset.motion !== 'on';
 const ratings = () => criteria.map((_, index) => Number(form.elements.namedItem('rating' + index).value));
 const mark = index => turns.forEach((turn, position) => turn.toggleAttribute('data-marked', position === index));
 
 function showLine(index, focus) {
   mark(index);
   showOnPhone(index);
-  turns[index].scrollIntoView({ block: 'center', behavior: calm.matches ? 'instant' : 'smooth' });
+  turns[index].scrollIntoView({ block: 'center', behavior: calm() ? 'instant' : 'smooth' });
   if (focus) turns[index].querySelector('button').focus({ preventScroll: true });
 }
 
@@ -72,6 +72,53 @@ form.addEventListener('reset', () => {
   score.value = `${criteria.length * 2} / ${criteria.length * 2}`;
 });
 if (/^#line-\d+$/.test(location.hash) && turns[Number(location.hash.slice(6))]) mark(Number(location.hash.slice(6)));
+
+// Second opinion from a real model. It never changes the visitor's own scores.
+const box = form.querySelector('[data-model-box]');
+const ask = box.querySelector('#call-ask');
+const status = box.querySelector('#call-ai-status');
+const list = box.querySelector('#call-ai');
+let opinion;
+function showOpinion() {
+  if (!opinion) return;
+  const mine = ratings();
+  list.replaceChildren(...opinion.results.map((result, index) => {
+    const item = document.createElement('li');
+    const title = document.createElement('b');
+    title.textContent = `${criteria[index].name[lang]}: ${levels[lang][result.level].toLowerCase()}`;
+    const link = document.createElement('a');
+    link.href = '#line-' + result.line;
+    link.textContent = lines[result.line].time;
+    link.addEventListener('click', event => { event.preventDefault(); showLine(result.line, true); });
+    item.toggleAttribute('data-differs', result.level !== mine[index]);
+    item.append(title, ` ${result.reason} `, link);
+    return item;
+  }));
+  const total = opinion.results.reduce((sum, result) => sum + result.level, 0);
+  const apart = opinion.results.filter((result, index) => result.level !== mine[index]).length;
+  status.textContent = en
+    ? `${opinion.model} gives it ${total} out of ${criteria.length * 2}. ${apart ? `It disagrees with your current score on ${apart} of ${criteria.length} criteria.` : 'It agrees with your current score.'}`
+    : `${opinion.model} le da ${total} de ${criteria.length * 2}. ${apart ? `No coincide con tu calificación actual en ${apart} de ${criteria.length} criterios.` : 'Coincide con tu calificación actual.'}`;
+}
+ask.addEventListener('click', async () => {
+  ask.disabled = true;
+  status.textContent = en ? 'Reading the call…' : 'Leyendo la llamada…';
+  try {
+    const response = await fetch('/api/call-audit?lang=' + lang, { method: 'POST', signal: AbortSignal.timeout(30000) });
+    if (!response.ok) throw new Error(response.status);
+    opinion = await response.json();
+    showOpinion();
+    ask.hidden = true;
+  } catch (failure) {
+    status.textContent = failure.message === '429'
+      ? (en ? 'Too many requests right now. Try again in a minute.' : 'Hay muchos pedidos en este momento. Prueba de nuevo en un minuto.')
+      : (en ? 'The AI didn’t answer. You can finish the assessment without it, or try again.' : 'La IA no respondió. Puedes terminar la evaluación sin ella o probar de nuevo.');
+    ask.disabled = false;
+  }
+});
+form.addEventListener('change', showOpinion);
+form.addEventListener('reset', () => setTimeout(showOpinion));
+box.hidden = false;
 
 // Silent playback: the transcript moves along the phone's display at five times the original pace.
 const player = form.querySelector('#call-play');

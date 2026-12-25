@@ -1,0 +1,62 @@
+---
+// Opening film: one feature goes from code to interface, API and table, and ends as the report on the belt behind it.
+const { lang } = Astro.props;
+const t = (es, en) => lang === 'en' ? en : es;
+const words = [t('Código', 'Code'), t('Interfaz', 'Interface'), 'API', t('Datos', 'Data')];
+const rows = [
+  { code: t("app.post('/pedidos', async (req) => {", "app.post('/orders', async (req) => {"), row: [t('Pedido', 'Order'), t('Cliente', 'Customer'), 'Total'] },
+  { code: t('  const pedido = validar(req.body)', '  const order = validate(req.body)'), ui: t('Nuevo pedido', 'New order'), row: ['1041', 'Lucía', '210'] },
+  { code: t("  await db.insert('pedidos', pedido)", "  await db.insert('orders', order)"), ui: 'Bruno', row: ['1042', 'Tomás', '484'] },
+  { code: t('  return pedido', '  return order'), ui: t('Dos teclados', 'Two keyboards'), row: ['1043', 'Inés', '327'] },
+  { code: '})', ui: '$ 850', row: ['1044', 'Carla', '595'] },
+  { code: t('// listo para probar', '// ready to try'), ui: t('Guardar', 'Save'), row: ['1045', 'Bruno', '850'] },
+];
+---
+<div class="film" id="film">
+  <div class="film-back"></div>
+  <p class="film-words" aria-hidden="true">{words.map(word => <span>{word}</span>)}</p>
+  <div class="film-stage" aria-hidden="true">
+    <div class="film-sheet">
+      {rows.map((item, index) => <div class:list={['bar', index === 5 && 'hot']}>
+        <span class="code">{item.code}</span>{item.ui && <span class="ui">{item.ui}</span>}
+        <span class="row">{item.row.map(cell => <b>{cell}</b>)}</span>
+      </div>)}
+    </div>
+    <div class="film-server"><i></i><i></i><i></i></div>
+    <span class="film-packet"><b class="out">POST</b><b class="back">201</b></span>
+  </div>
+  <button type="button" class="film-skip">{t('Saltar la animación', 'Skip the animation')}</button>
+</div>
+<script>import '../scripts/film.js';</script>
+<style>
+  .film { display:none; }
+  :global(html[data-film]) .film { display:block; position:fixed; inset:0; z-index:60; overflow:hidden; color:var(--stage-ink); cursor:pointer; animation:film-bail 0s 12s forwards; }
+  /* If the script never arrives, the page still opens. */
+  @keyframes film-bail { to { visibility:hidden; } }
+  :global(html[data-film]) { overflow:hidden; }
+  :global(html[data-film] .opening h1) { animation:none; }
+  .film-back { position:absolute; inset:0; background:var(--stage); }
+  .film-words { position:absolute; left:max(var(--gutter),calc(50% - 592px)); top:clamp(1.4rem,5vh,3.4rem); font:640 clamp(3.4rem,11vw,9.5rem)/1 var(--font-display); font-stretch:104%; letter-spacing:-.045em; }
+  .film-words span { position:absolute; left:0; top:0; white-space:nowrap; opacity:0; }
+  .film-stage { position:absolute; left:50%; top:58%; width:1000px; height:560px; margin:-280px 0 0 -500px; transform:scale(var(--k,.8)); perspective:1600px; }
+  .film-sheet { position:absolute; left:0; top:0; height:520px; transform-style:preserve-3d; background:#1a323d; border-radius:16px; box-shadow:0 26px 0 -8px #0003; overflow:hidden; }
+  .bar { position:absolute; left:0; top:0; border-radius:7px; background:#1a323d00; color:#eef3ef; overflow:hidden; }
+  .bar > span { position:absolute; inset:0; display:flex; align-items:center; white-space:pre; }
+  .bar :is(.ui,.row) { opacity:0; }
+  .code { font:500 27px/1 ui-monospace,"Cascadia Code",Consolas,monospace; clip-path:inset(0 100% 0 0); }
+  .ui { padding-left:18px; font:600 25px/1 var(--font-display); }
+  .bar:nth-child(5) .ui { justify-content:center; padding:0; font-size:58px; letter-spacing:-.04em; }
+  .row { padding-inline:22px; font:600 26px/1 var(--font-display); font-variant-numeric:tabular-nums; } .row b { flex:1; font-weight:inherit; } .row b:last-child { text-align:right; }
+  .film-server { position:absolute; left:690px; top:130px; width:250px; display:grid; gap:14px; opacity:0; }
+  .film-server i { height:86px; border-radius:12px; background:#456875; position:relative; } .film-server i::after { content:""; position:absolute; left:22px; top:34px; width:18px; height:18px; border-radius:50%; background:#a5b9bd; } .film-server i::before { content:""; position:absolute; right:22px; top:38px; width:110px; height:10px; border-radius:5px; background:#2c4854; }
+  .film-server.is-busy i:nth-child(2)::after { background:var(--hot); }
+  .film-packet { position:absolute; left:0; top:0; width:150px; height:58px; opacity:0; border-radius:12px; background:var(--hot); color:var(--hot-ink); font:700 26px/1 var(--font-display); }
+  .film-packet b { position:absolute; inset:0; display:grid; place-items:center; } .film-packet .back { opacity:0; }
+  /* While the 3D line loads, an empty editor waits with its cursor. */
+  .film-sheet::after { content:""; position:absolute; left:36px; top:50px; width:15px; height:32px; background:var(--hot); animation:film-caret .8s steps(2,jump-none) infinite; }
+  .film.is-playing .film-sheet::after { display:none; }
+  @keyframes film-caret { to { opacity:0; } }
+  @media (max-width:699px) { .film-words { top:15vh; font-size:19vw; } .code { font-size:23px; } }
+  .film-skip { position:absolute; right:max(var(--gutter),calc(50% - 592px)); bottom:clamp(1rem,4vh,2.4rem); min-height:44px; padding:.5rem 1rem; color:inherit; border:1px solid currentColor; border-radius:.7rem; font-weight:600; }
+  .film-skip:focus-visible { outline:3px solid var(--hot); outline-offset:3px; }
+</style>

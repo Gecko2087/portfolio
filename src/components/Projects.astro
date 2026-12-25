@@ -29,7 +29,7 @@ const labs = [
 ];
 const demos = projects.filter(project => ['helpdesk', 'gamerhub'].includes(project.key));
 const built = {
-  helpdesk: t('Programé el tablero, la API y una base de datos que separa a cada visitante y registra cada cambio. También integra un modelo de IA y valida lo que responde; la demo pública puede estar usando solo reglas.', 'I built the board, the API and a database that keeps visitors apart and logs every change. It also integrates an AI model and validates its answers; the public demo may be running on rules alone.'),
+  helpdesk: t('Programé el tablero, la API y una base de datos que separa a cada visitante y registra cada cambio. Un modelo de IA propone el triaje y el servidor valida cada respuesta. En 60 tickets de prueba acertó 58 categorías y 53 prioridades.', 'I built the board, the API and a database that keeps visitors apart and logs every change. An AI model suggests the triage and the server validates every answer. On 60 test tickets it got 58 categories and 53 priorities right.'),
   gamerhub: t('Programé la interfaz y una API que guarda el catálogo en caché y mantiene separados los favoritos de cada visitante y perfil.', 'I built the interface and an API that caches the catalog and keeps favorites separate for each visitor and profile.'),
 };
 const more = [

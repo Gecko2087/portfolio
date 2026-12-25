@@ -7,7 +7,22 @@
   const chosen = () => saved === 'light' || saved === 'dark';
   const apply = () => { root.dataset.theme = chosen() ? saved : system.matches ? 'light' : 'dark'; };
   apply();
-  try { if (localStorage.getItem('portfolio-motion') === 'off') root.dataset.motion = 'off'; } catch {}
+  // The visitor's own choice wins over the system preference, in both directions.
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const setMotion = () => {
+    let choice;
+    try { choice = localStorage.getItem('portfolio-motion'); } catch {}
+    root.dataset.motion = choice === 'on' || choice === 'off' ? choice : still.matches ? 'off' : 'on';
+  };
+  setMotion();
+  still.addEventListener('change', setMotion);
+  // The opening film plays once per visit, only when someone lands at the top of the home page.
+  try {
+    if (/^\/(en|index|index\.html|en\.html)?$/.test(location.pathname) && !location.hash && root.dataset.motion === 'on' && !sessionStorage.getItem('portfolio-film')) {
+      sessionStorage.setItem('portfolio-film', '1');
+      root.dataset.film = '';
+    }
+  } catch {}
   system.addEventListener('change', () => {
     try { saved = localStorage.getItem('portfolio-theme'); } catch {}
     if (!chosen()) apply();

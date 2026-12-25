@@ -6,8 +6,9 @@ const panel = stage.querySelector('#machine-panel');
 const message = stage.querySelector('#machine-message');
 const buttons = [...panel.querySelectorAll('button')];
 const lang = document.documentElement.lang === 'en' ? 'en' : 'es';
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const calm = () => reduced.matches || document.documentElement.dataset.motion === 'off';
+const root = document.documentElement;
+const calm = () => root.dataset.motion !== 'on';
+const film = 'film' in root.dataset ? new Promise(done => addEventListener('film-end', done, { once: true })) : undefined;
 let index = 0;
 
 function ask(focus) {
@@ -32,10 +33,16 @@ async function start() {
     await machine.go(decision, faults[index].kind);
     ask(focused);
   });
+  if (film) {
+    machine.zoom(2.3);
+    dispatchEvent(new Event('machine-ready'));
+    await film;
+    await machine.pullBack();
+  }
   await machine.go('', faults[0].kind);
   ask(false);
 }
 
 // The poster stays if WebGL is unavailable.
 const begin = () => start().catch(() => { panel.hidden = true; delete stage.dataset.ready; });
-if ('requestIdleCallback' in window) requestIdleCallback(begin, { timeout: 1200 }); else setTimeout(begin, 200);
+if (film) begin(); else if ('requestIdleCallback' in window) requestIdleCallback(begin, { timeout: 1200 }); else setTimeout(begin, 200);

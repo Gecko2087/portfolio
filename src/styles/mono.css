@@ -56,8 +56,8 @@
 .mono .loom[data-missing="1"] .t0,.mono .loom[data-missing="2"] .t1,.mono .loom[data-missing="3"] .t2 { opacity:1; }
 .mono .loom[data-missing="1"] .t0 rect,.mono .loom[data-missing="2"] .t1 rect,.mono .loom[data-missing="3"] .t2 rect { fill:var(--hot); }
 .mono .loom[data-missing="2"] .t1 text { fill:#081319; }
-@media (prefers-reduced-motion:no-preference) {
-  html:not([data-motion=off]) .mono .scn.play {
+@container style(--motion:on) {
+  html[data-motion=on] .mono .scn.play {
     .weft { animation-delay:calc(var(--d)*.055s); } .weft.late { animation-delay:calc(2.9s + var(--d)*.025s); }
     .record { animation-name:restore-mono; }
   }

@@ -45,9 +45,9 @@ const en = lang === 'en';
   .panel .primary:disabled { background:var(--inset); color:var(--muted); opacity:1; }
   .panel .secondary { background:none; color:var(--ink); border:1px solid var(--line); }
   .panel .secondary:disabled { color:var(--muted); opacity:1; }
-  @media (prefers-reduced-motion:no-preference) {
-    :global(html:not([data-motion=off])) h1 { animation:stretch 1.1s cubic-bezier(.16,1,.3,1) both; }
-    :global(html:not([data-motion=off])) .machine[data-state=asking] .panel { animation:speak .5s cubic-bezier(.16,1,.3,1); }
+  @container style(--motion:on) {
+    :global(html[data-motion=on]) h1 { animation:stretch 1.1s cubic-bezier(.16,1,.3,1) both; }
+    :global(html[data-motion=on]) .machine[data-state=asking] .panel { animation:speak .5s cubic-bezier(.16,1,.3,1); }
     @keyframes stretch { from { font-stretch:80%; } }
     @keyframes speak { from { transform:translateY(14px); } }
   }

@@ -111,7 +111,11 @@ const columns = en ? ['Agent', 'Hours', 'Calls', 'Minutes', 'Sales', 'Amount'] :
           </dl>
         </section>
         <section aria-labelledby="report-impact" id="medicion">
-          <h2 id="report-impact">{en ? 'What I can measure at work' : 'Qué puedo medir en mi trabajo'}</h2>
+          <h2>{en ? 'How I do it at work' : 'Cómo lo hago en el trabajo'}</h2>
+          <p>{en
+            ? 'I wrote the automations in Python, some of them with help from AI coding tools, and used Power Query and Power BI where they fit better. Each one builds the file, from a template or from scratch, and emails it to a control inbox. I check it there, and only then does it go out to the people who use it.'
+            : 'Programé las automatizaciones en Python, algunas con ayuda de herramientas de IA para código, y usé Power Query y Power BI donde convenían más. Cada una arma el archivo, sobre una plantilla o desde cero, y lo envía por correo a una casilla de control. Ahí lo reviso, y recién entonces sale hacia quienes lo usan.'}</p>
+          <h2 id="report-impact" style="margin-top:2.4rem">{en ? 'What I can measure at work' : 'Qué puedo medir en mi trabajo'}</h2>
           <p>{en
             ? 'In October 2026 the logs show 243 completed reporting runs across 10 report families, with 28 h 43 min of unattended processing. A run is one report family for one period, counted once at its first success.'
             : 'En octubre de 2026 los registros muestran 243 cortes de informes completados en 10 familias, con 28 h 43 min de ejecución desatendida. Un corte es una familia de informe en un período y se cuenta una sola vez, en su primera ejecución exitosa.'}</p>
@@ -153,7 +157,7 @@ const columns = en ? ['Agent', 'Hours', 'Calls', 'Minutes', 'Sales', 'Amount'] :
   .bench-file label::before { content:""; width:1.5rem; height:.6rem; border-radius:2px; background:var(--tone); border:1px solid var(--line); }
   .bench-file[data-problem=true] label { color:var(--hot-text); }
   .bench-file[data-problem=true] label::before { background:var(--hot); border-color:var(--hot); }
-  .bench textarea { display:block; width:100%; background:var(--inset); color:var(--ink); border:1px solid var(--line); border-radius:.5rem; padding:.55rem .7rem; font:.84rem/1.55 var(--code); resize:vertical; overflow-x:auto; }
+  .bench textarea { display:block; width:100%; background:var(--inset); color:var(--ink); border:1px solid var(--line); border-radius:.5rem; padding:.55rem .7rem; font:.875rem/1.55 var(--code); resize:vertical; overflow-x:auto; }
   .bench-file[data-problem=true] textarea { border-color:var(--hot-text); }
 
   .bench-verdict { min-height:7rem; border-radius:.7rem; padding:1rem 1.1rem; background:var(--inset); transition:background .35s,color .35s; }
